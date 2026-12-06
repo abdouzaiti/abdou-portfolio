@@ -156,7 +156,7 @@ export function CharacterController() {
         _moveDir.normalize();
       }
 
-      const speed = playerInputState.run ? 2.2 : 1.1;
+      const speed = playerInputState.run ? 3.2 : 1.6;
       isRunningRef.current = playerInputState.run;
       body.setLinvel(
         {
