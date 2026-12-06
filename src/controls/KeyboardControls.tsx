@@ -1,0 +1,125 @@
+import { useEffect } from 'react';
+import { useGameStore } from '../stores/gameStore';
+
+export interface InputState {
+  forward: boolean;
+  backward: boolean;
+  left: boolean;
+  right: boolean;
+  run: boolean;
+  joystickX: number;
+  joystickY: number;
+  handActive: boolean;
+  handX: number;
+  handY: number;
+}
+
+export const playerInputState: InputState = {
+  forward: false,
+  backward: false,
+  left: false,
+  right: false,
+  run: false,
+  joystickX: 0,
+  joystickY: 0,
+  handActive: false,
+  handX: 0,
+  handY: 0,
+};
+
+export function KeyboardControls() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+
+      switch (e.code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          playerInputState.forward = true;
+          break;
+        case 'KeyS':
+        case 'ArrowDown':
+          playerInputState.backward = true;
+          break;
+        case 'KeyA':
+        case 'ArrowLeft':
+          playerInputState.left = true;
+          break;
+        case 'KeyD':
+        case 'ArrowRight':
+          playerInputState.right = true;
+          break;
+        case 'ShiftLeft':
+        case 'ShiftRight':
+          playerInputState.run = true;
+          break;
+        case 'KeyE': {
+          const store = useGameStore.getState();
+          if (
+            store.activeTarget?.type === 'door' &&
+            store.doorState === 'closed'
+          ) {
+            store.triggerDoorOpen();
+          } else if (store.activeTarget?.type === 'photo') {
+            store.openFrameInspection(store.activeTarget.id);
+          }
+          break;
+        }
+        case 'Escape': {
+          const store = useGameStore.getState();
+          if (store.experienceState === 'viewing-photo') {
+            store.closeFrameInspection();
+          } else {
+            store.togglePause();
+          }
+          break;
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      switch (e.code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          playerInputState.forward = false;
+          break;
+        case 'KeyS':
+        case 'ArrowDown':
+          playerInputState.backward = false;
+          break;
+        case 'KeyA':
+        case 'ArrowLeft':
+          playerInputState.left = false;
+          break;
+        case 'KeyD':
+        case 'ArrowRight':
+          playerInputState.right = false;
+          break;
+        case 'ShiftLeft':
+        case 'ShiftRight':
+          playerInputState.run = false;
+          break;
+      }
+    };
+
+    const onBlur = () => {
+      playerInputState.forward = false;
+      playerInputState.backward = false;
+      playerInputState.left = false;
+      playerInputState.right = false;
+      playerInputState.run = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
+  return null;
+}

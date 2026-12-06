@@ -1,0 +1,10 @@
+{
+  "name": "Abdou's Portfolio",
+  "description": "Zaiti Abderrahmane's interactive 3D portfolio gallery.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
