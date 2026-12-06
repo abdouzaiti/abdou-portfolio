@@ -162,8 +162,10 @@ function ImageCanvas({
       tex.generateMipmaps = false;
 
       const img = tex.image as HTMLImageElement;
-      if (img && img.width && img.height) {
-        const imgAspect = img.width / img.height;
+      if (img && (img.naturalWidth || img.width)) {
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        const imgAspect = imgW / imgH;
         const frameAspect = canvasW / canvasH;
 
         if (imgAspect > frameAspect) {
@@ -175,9 +177,8 @@ function ImageCanvas({
           tex.repeat.set(1, keep);
           tex.offset.set(0, (1 - keep) / 2);
         }
-        tex.needsUpdate = true;
       }
-
+      tex.needsUpdate = true;
       setTexture(tex);
     });
 
