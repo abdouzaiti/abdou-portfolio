@@ -115,15 +115,12 @@ function VideoCanvas({
   const planeH = isQuarterTurn ? canvasW : canvasH;
 
   return (
-    <mesh position={[0, 0, 0.036]} rotation={[0, 0, videoRotation]}>
+    <mesh position={[0, 0, 0.038]} rotation={[0, 0, videoRotation]}>
       <planeGeometry args={[planeW, planeH]} />
-      <meshStandardMaterial
+      <meshBasicMaterial
         map={videoTex}
-        emissiveMap={videoTex}
-        emissive="#ffffff"
-        emissiveIntensity={0.44}
-        roughness={0.38}
-        metalness={0.02}
+        toneMapped={false}
+        fog={false}
       />
     </mesh>
   );
@@ -157,9 +154,9 @@ function ImageCanvas({
       loadedTex = tex;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = maxAniso;
-      tex.minFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
 
       const img = tex.image as HTMLImageElement;
       if (img && (img.naturalWidth || img.width)) {
@@ -201,20 +198,16 @@ function ImageCanvas({
 
   if (!texture) {
     return (
-      <mesh position={[0, 0, 0.036]}>
+      <mesh position={[0, 0, 0.038]}>
         <planeGeometry args={[canvasW, canvasH]} />
-        <meshStandardMaterial
-          color="#181A1F"
-          roughness={0.8}
-          metalness={0.1}
-        />
+        <meshBasicMaterial color="#14161B" />
       </mesh>
     );
   }
 
   return (
     <mesh
-      position={[0, 0, 0.036]}
+      position={[0, 0, 0.038]}
       onClick={(e) => {
         e.stopPropagation();
         onOpen?.();
@@ -226,13 +219,11 @@ function ImageCanvas({
       onPointerOut={() => setHovered(false)}
     >
       <planeGeometry args={[canvasW, canvasH]} />
-      <meshStandardMaterial
+      <meshBasicMaterial
         map={texture}
-        emissiveMap={texture}
-        emissive="#ffffff"
-        emissiveIntensity={hovered ? 0.38 : 0.2}
-        roughness={0.38}
-        metalness={0.04}
+        toneMapped={false}
+        fog={false}
+        color={hovered ? '#ffffff' : '#f5f5f5'}
       />
     </mesh>
   );

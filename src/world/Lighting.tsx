@@ -29,7 +29,7 @@ export function Lighting({ isSoftwareGl }: LightingProps) {
   return (
     <>
       <color attach="background" args={['#121418']} />
-      <fog attach="fog" args={['#121418', 20, 44]} />
+      <fog attach="fog" args={['#121418', 42, 85]} />
 
       {/* Crisp architectural daylight / cool slate bounce fill */}
       <hemisphereLight args={['#F3F5F9', '#70747E', 0.82]} />
