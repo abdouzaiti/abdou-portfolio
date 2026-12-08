@@ -54,6 +54,15 @@ export function HallwayScene() {
           </group>
         )),
       )}
+
+      {/* Gallery picture accent wash light illuminating the back wall portrait cadre */}
+      <pointLight
+        position={[0, 3.0, 7.4]}
+        intensity={2.8}
+        distance={5.5}
+        decay={1.8}
+        color={PALETTE.warmLight}
+      />
     </group>
   );
 }

@@ -1,6 +1,6 @@
 export interface FramePlacement {
   id: string;
-  location: 'outer-wall' | 'center-wall';
+  location: 'outer-wall' | 'center-wall' | 'hallway';
   wall: 'north' | 'south' | 'east' | 'west';
   position: [number, number, number];
   rotation: [number, number, number];
@@ -270,5 +270,21 @@ export const MUSEUM_FRAME_LAYOUT: FramePlacement[] = [
     description:
       'Official web portal for École Nadjah in Mostaganem showcasing pedagogical excellence, faculty profiles, and student life.',
     appUrl: 'https://www.ecole-nadjah.com/',
+  },
+
+  // ==================== HALLWAY BACK WALL (Z = 8.48, facing -Z toward entrance) ====================
+  {
+    id: 'hallway-back-portrait',
+    location: 'hallway',
+    wall: 'south',
+    position: [0, 1.88, 8.48],
+    rotation: [0, Math.PI, 0],
+    width: 1.52,
+    height: 1.95,
+    imageSrc: '/ab3.png',
+    title: 'Abderrahmane Zaiti',
+    subtitle: 'Creator & Software Engineer',
+    description:
+      "Welcome to Abdou's 3D Portfolio Gallery. Explore the curated collection of full-stack platforms, design systems, and web applications.",
   },
 ];

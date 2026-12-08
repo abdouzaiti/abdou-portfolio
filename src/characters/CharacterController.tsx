@@ -82,12 +82,16 @@ export function CharacterController() {
       store.setActiveTarget(null);
     }
 
-    // Proximity check for gallery exhibition frames
-    if (
-      store.currentZone === 'museum' &&
-      (store.experienceState === 'exploring' ||
-        store.experienceState === 'museum-intro')
-    ) {
+    // Proximity check for gallery exhibition frames (both museum and hallway)
+    const canCheckFrames =
+      (store.currentZone === 'museum' &&
+        (store.experienceState === 'exploring' ||
+          store.experienceState === 'museum-intro')) ||
+      (store.currentZone === 'hallway' &&
+        store.experienceState === 'hallway' &&
+        store.activeTarget?.id !== 'entrance-double-door');
+
+    if (canCheckFrames) {
       let closestFrame: (typeof MUSEUM_FRAME_LAYOUT)[0] | null = null;
       let minDistance = 2.85;
 
