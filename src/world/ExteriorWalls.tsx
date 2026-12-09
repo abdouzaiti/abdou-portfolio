@@ -41,6 +41,13 @@ export function ExteriorWalls() {
   const lintelHeight = mh - DOOR_DIMS.openingHeight; // 1.7
   const lintelCenterY = DOOR_DIMS.openingHeight + lintelHeight / 2;
 
+  const gardenOpeningWidth = 2.6;
+  const gardenOpeningHeight = 2.92;
+  const gardenSideWallWidth = (mw - gardenOpeningWidth) / 2; // 5.7
+  const gardenSideWallCenterX = gardenOpeningWidth / 2 + gardenSideWallWidth / 2; // 4.15
+  const gardenLintelHeight = mh - gardenOpeningHeight; // 1.58
+  const gardenLintelCenterY = gardenOpeningHeight + gardenLintelHeight / 2;
+
   return (
     <RigidBody type="fixed" colliders={false}>
       {/* ==================== HALLWAY WALLS ==================== */}
@@ -142,12 +149,12 @@ export function ExteriorWalls() {
       </mesh>
 
       {/* ==================== MUSEUM PERIMETER WALLS ==================== */}
-      {/* North Wall Left Segment (Z = -20, X: -7-wt to -1.2) */}
+      {/* North Wall Left Segment (Z = -20, X: -7-wt to -1.3) */}
       <mesh
-        position={[-sideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
+        position={[-gardenSideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
         receiveShadow
       >
-        <boxGeometry args={[sideWallWidth + wt, mh, wt]} />
+        <boxGeometry args={[gardenSideWallWidth + wt, mh, wt]} />
         <meshStandardMaterial
           map={calacattaMarble.map}
           normalMap={calacattaMarble.normalMap}
@@ -157,32 +164,32 @@ export function ExteriorWalls() {
         />
       </mesh>
       <CuboidCollider
-        args={[(sideWallWidth + wt) / 2, mh / 2, wt / 2]}
-        position={[-sideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
+        args={[(gardenSideWallWidth + wt) / 2, mh / 2, wt / 2]}
+        position={[-gardenSideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
       />
-      <mesh position={[-sideWallCenterX, 0.03, -ml + 0.01]}>
-        <boxGeometry args={[sideWallWidth, 0.06, 0.02]} />
+      <mesh position={[-gardenSideWallCenterX, 0.03, -ml + 0.01]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.06, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
-      <mesh position={[-sideWallCenterX, 0.066, -ml + 0.012]}>
-        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+      <mesh position={[-gardenSideWallCenterX, 0.066, -ml + 0.012]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
-      <mesh position={[-sideWallCenterX, mh - 0.046, -ml + 0.012]}>
-        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+      <mesh position={[-gardenSideWallCenterX, mh - 0.046, -ml + 0.012]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
-      <mesh position={[-sideWallCenterX, mh - 0.02, -ml + 0.01]}>
-        <boxGeometry args={[sideWallWidth, 0.04, 0.02]} />
+      <mesh position={[-gardenSideWallCenterX, mh - 0.02, -ml + 0.01]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.04, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
 
-      {/* North Wall Right Segment (Z = -20, X: +1.2 to +7+wt) */}
+      {/* North Wall Right Segment (Z = -20, X: +1.3 to +7+wt) */}
       <mesh
-        position={[sideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
+        position={[gardenSideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
         receiveShadow
       >
-        <boxGeometry args={[sideWallWidth + wt, mh, wt]} />
+        <boxGeometry args={[gardenSideWallWidth + wt, mh, wt]} />
         <meshStandardMaterial
           map={calacattaMarble.map}
           normalMap={calacattaMarble.normalMap}
@@ -192,29 +199,29 @@ export function ExteriorWalls() {
         />
       </mesh>
       <CuboidCollider
-        args={[(sideWallWidth + wt) / 2, mh / 2, wt / 2]}
-        position={[sideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
+        args={[(gardenSideWallWidth + wt) / 2, mh / 2, wt / 2]}
+        position={[gardenSideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
       />
-      <mesh position={[sideWallCenterX, 0.03, -ml + 0.01]}>
-        <boxGeometry args={[sideWallWidth, 0.06, 0.02]} />
+      <mesh position={[gardenSideWallCenterX, 0.03, -ml + 0.01]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.06, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
-      <mesh position={[sideWallCenterX, 0.066, -ml + 0.012]}>
-        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+      <mesh position={[gardenSideWallCenterX, 0.066, -ml + 0.012]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
-      <mesh position={[sideWallCenterX, mh - 0.046, -ml + 0.012]}>
-        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+      <mesh position={[gardenSideWallCenterX, mh - 0.046, -ml + 0.012]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
-      <mesh position={[sideWallCenterX, mh - 0.02, -ml + 0.01]}>
-        <boxGeometry args={[sideWallWidth, 0.04, 0.02]} />
+      <mesh position={[gardenSideWallCenterX, mh - 0.02, -ml + 0.01]}>
+        <boxGeometry args={[gardenSideWallWidth, 0.04, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
 
-      {/* North Wall Upper Lintel above Garden Door (X: -1.2 to +1.2, Y: 2.8 to 4.5) */}
-      <mesh position={[0, lintelCenterY, -ml - wt / 2]} receiveShadow>
-        <boxGeometry args={[DOOR_DIMS.openingWidth, lintelHeight, wt]} />
+      {/* North Wall Upper Lintel above Garden Door (X: -1.3 to +1.3, Y: 2.92 to 4.5) */}
+      <mesh position={[0, gardenLintelCenterY, -ml - wt / 2]} receiveShadow>
+        <boxGeometry args={[gardenOpeningWidth, gardenLintelHeight, wt]} />
         <meshStandardMaterial
           map={calacattaMarble.map}
           normalMap={calacattaMarble.normalMap}
@@ -224,15 +231,15 @@ export function ExteriorWalls() {
         />
       </mesh>
       <CuboidCollider
-        args={[DOOR_DIMS.openingWidth / 2, lintelHeight / 2, wt / 2]}
-        position={[0, lintelCenterY, -ml - wt / 2]}
+        args={[gardenOpeningWidth / 2, gardenLintelHeight / 2, wt / 2]}
+        position={[0, gardenLintelCenterY, -ml - wt / 2]}
       />
       <mesh position={[0, mh - 0.046, -ml + 0.012]}>
-        <boxGeometry args={[DOOR_DIMS.openingWidth, 0.012, 0.024]} />
+        <boxGeometry args={[gardenOpeningWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
       <mesh position={[0, mh - 0.02, -ml + 0.01]}>
-        <boxGeometry args={[DOOR_DIMS.openingWidth, 0.04, 0.02]} />
+        <boxGeometry args={[gardenOpeningWidth, 0.04, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
 

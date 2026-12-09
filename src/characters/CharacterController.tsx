@@ -18,6 +18,7 @@ import {
 import { playerInputState } from '../controls/KeyboardControls';
 import { MUSEUM_FRAME_LAYOUT } from '../data/frameLayout';
 import { useGameStore } from '../stores/gameStore';
+import { museumMusic } from '../utils/museumMusic';
 import { GirlfriendCharacter } from './GirlfriendCharacter';
 
 const _moveDir = new THREE.Vector3();
@@ -60,6 +61,7 @@ export function CharacterController() {
     // Capsule center is ~0.88m above ground when standing
     const groundY = Math.max(0, t.y - 0.88);
     playerWorldPos.set(t.x, groundY, t.z);
+    museumMusic.updateProximity(t.z);
 
     // Zone transition detection when walking through open doorway into museum
     if (t.z < -0.7 && store.currentZone === 'hallway') {
@@ -87,15 +89,25 @@ export function CharacterController() {
       store.setActiveTarget(null);
     }
 
-    // Proximity check for the closed Algerian Garden cedar double door
+    // Proximity & auto-open check for the Algerian Garden cedar double door
     const distToGardenDoor = Math.hypot(
       t.x - _gardenDoorPos.x,
       t.z - _gardenDoorPos.z,
     );
+
+    if (
+      store.gardenDoorState === 'closed' &&
+      store.currentZone === 'museum' &&
+      distToGardenDoor < 3.0
+    ) {
+      store.triggerGardenDoorOpen();
+    }
+
     const isNearGardenDoor =
       store.gardenDoorState === 'closed' &&
       store.currentZone === 'museum' &&
-      distToGardenDoor < 2.75;
+      distToGardenDoor >= 3.0 &&
+      distToGardenDoor < 4.0;
 
     if (isNearGardenDoor) {
       if (store.activeTarget?.id !== 'garden-double-door') {
@@ -135,8 +147,11 @@ export function CharacterController() {
         }
       }
 
-      // Proximity check for central floating archival book pedestal
-      const distToBook = Math.hypot(t.x, t.z - -5.8);
+      // Proximity check for central floating portfolio book pedestal in the Algerian garden
+      const distToBook = Math.hypot(
+        t.x - GARDEN_DIMS.bookPosition[0],
+        t.z - GARDEN_DIMS.bookPosition[2],
+      );
       if (distToBook < 2.4 && distToBook < minDistance) {
         minDistance = distToBook;
         closestFrame = {

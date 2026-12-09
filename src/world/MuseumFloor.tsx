@@ -44,10 +44,6 @@ export function MuseumFloor() {
           metalness={0.08}
         />
       </mesh>
-      <CuboidCollider
-        args={[HALLWAY_DIMS.width / 2, 0.1, HALLWAY_DIMS.length / 2]}
-        position={[0, -0.1, HALLWAY_DIMS.length / 2]}
-      />
 
       {/* Main Gallery floor: honed light architectural terrazzo slabs (Z: 0 to -20) */}
       <mesh
@@ -63,9 +59,21 @@ export function MuseumFloor() {
           metalness={0.06}
         />
       </mesh>
+
+      {/* Single continuous unbroken floor collider from Hallway (Z=+8.5) through Garden Doorway to North Courtyard Wall (Z=-31.0) */}
       <CuboidCollider
-        args={[MUSEUM_DIMS.width / 2, 0.1, MUSEUM_DIMS.length / 2]}
-        position={[0, -0.1, -MUSEUM_DIMS.length / 2]}
+        args={[5.5, 0.1, 19.75]}
+        position={[0, -0.1, -11.25]}
+      />
+
+      {/* Outer West & East gallery wing floor colliders (X: ±5.5 to ±7.0, Z: 0 to -20) */}
+      <CuboidCollider
+        args={[0.75, 0.1, MUSEUM_DIMS.length / 2]}
+        position={[-6.25, -0.1, -MUSEUM_DIMS.length / 2]}
+      />
+      <CuboidCollider
+        args={[0.75, 0.1, MUSEUM_DIMS.length / 2]}
+        position={[6.25, -0.1, -MUSEUM_DIMS.length / 2]}
       />
     </RigidBody>
   );

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier';
 import gsap from 'gsap';
 import { GARDEN_DIMS, PALETTE } from '../app/GameState';
@@ -330,6 +331,107 @@ function BrassCourtyardLantern({
   );
 }
 
+class MotoErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
+function GardenMotoModel() {
+  const gltf = useGLTF('/models/moto.glb');
+
+  const normalizedRoot = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    cloned.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+
+    cloned.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(cloned);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+
+    const targetHeight = 1.18;
+    const scale = size.y > 0.01 ? targetHeight / size.y : 1;
+
+    const wrapper = new THREE.Group();
+    cloned.scale.setScalar(scale);
+    cloned.updateMatrixWorld(true);
+
+    const scaledBox = new THREE.Box3().setFromObject(cloned);
+    const center = new THREE.Vector3();
+    scaledBox.getCenter(center);
+
+    // Ground tires flush onto the showcase plinth (y = 0.045)
+    cloned.position.set(-center.x, -scaledBox.min.y + 0.045, -center.z);
+    wrapper.add(cloned);
+    return wrapper;
+  }, [gltf.scene]);
+
+  return <primitive object={normalizedRoot} />;
+}
+
+function GardenMotorcycleShowcase({
+  position,
+  rotation,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+}) {
+  return (
+    <RigidBody
+      type="fixed"
+      colliders={false}
+      position={position}
+      rotation={rotation}
+    >
+      {/* Low obsidian & emerald-gold showcase pad framing the motorcycle */}
+      <mesh position={[0, 0.016, 0]} receiveShadow castShadow>
+        <boxGeometry args={[2.38, 0.032, 1.18]} />
+        <meshStandardMaterial color="#0E5D40" roughness={0.28} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.036, 0]} receiveShadow>
+        <boxGeometry args={[2.28, 0.014, 1.08]} />
+        <meshStandardMaterial color="#1B1E24" roughness={0.35} metalness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.033, 0]}>
+        <boxGeometry args={[2.32, 0.008, 1.12]} />
+        <meshStandardMaterial color="#D4A64A" roughness={0.24} metalness={0.9} />
+      </mesh>
+
+      <MotoErrorBoundary>
+        <Suspense fallback={null}>
+          <GardenMotoModel />
+        </Suspense>
+      </MotoErrorBoundary>
+
+      <pointLight
+        position={[0, 2.2, 0]}
+        intensity={3.5}
+        distance={6}
+        decay={1.6}
+        color="#FFF3D6"
+      />
+
+      <CuboidCollider args={[1.15, 0.65, 0.56]} position={[0, 0.65, 0]} />
+    </RigidBody>
+  );
+}
+
+useGLTF.preload('/models/moto.glb');
+
 export function AlgerianGarden() {
   const { gl } = useThree();
   const maxAniso = Math.min(gl.capabilities.getMaxAnisotropy(), 8);
@@ -357,7 +459,7 @@ export function AlgerianGarden() {
   const skyTex = useMemo(() => createSkyGradientTexture(), []);
 
   const portalArchGeo = useMemo(
-    () => createHorseshoeArchFrameGeometry(3.16, 3.5, 1.18, 1.22, 0.08),
+    () => createHorseshoeArchFrameGeometry(3.4, 3.5, 1.24, 1.22, 0.08),
     [],
   );
   const alcoveArchGeo = useMemo(
@@ -369,11 +471,11 @@ export function AlgerianGarden() {
     [],
   );
   const leftLeafGeo = useMemo(
-    () => createArchedDoorLeafGeometry('left', 1.17, 1.17, 1.63, 0.075),
+    () => createArchedDoorLeafGeometry('left', 1.24, 1.24, 1.66, 0.075),
     [],
   );
   const rightLeafGeo = useMemo(
-    () => createArchedDoorLeafGeometry('right', 1.17, 1.17, 1.63, 0.075),
+    () => createArchedDoorLeafGeometry('right', 1.24, 1.24, 1.66, 0.075),
     [],
   );
 
@@ -435,24 +537,24 @@ export function AlgerianGarden() {
       },
     });
 
-    // Swing cedar double doors outward (-Z) into the sunlit Algerian courtyard
+    // Swing cedar double doors wide outward (-Z) clear of the courtyard jambs
     tl.to(
       leftPivotRef.current.rotation,
       {
-        y: Math.PI * 0.54,
-        duration: 1.5,
+        y: Math.PI * 0.62,
+        duration: 1.35,
         ease: 'power2.inOut',
       },
-      0.1,
+      0.05,
     );
     tl.to(
       rightPivotRef.current.rotation,
       {
-        y: -Math.PI * 0.54,
-        duration: 1.5,
+        y: -Math.PI * 0.62,
+        duration: 1.35,
         ease: 'power2.inOut',
       },
-      0.1,
+      0.05,
     );
 
     return () => {
@@ -490,7 +592,8 @@ export function AlgerianGarden() {
   const upperH = gh - dadoH - 0.1;
   const upperCenterY = dadoH + 0.1 + upperH / 2;
   const emeraldColor = '#0E5D40';
-  const fountainZ = -25.7;
+  const carpetCenterZ = GARDEN_DIMS.bookPosition[2];
+  const [fountainX, , fountainZ] = GARDEN_DIMS.fountainPosition;
 
   return (
     <group name="algerian-zellij-garden">
@@ -507,7 +610,7 @@ export function AlgerianGarden() {
         </mesh>
 
         {/* Gallery-facing Algerian Zellij dado plinth panels flanking the portal */}
-        {[-1.38, 1.38].map((px) => (
+        {[-1.49, 1.49].map((px) => (
           <group key={`portal-plinth-${px}`} position={[px, 0, 0.19]}>
             <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
               <boxGeometry args={[0.42, 1.56, 0.05]} />
@@ -544,7 +647,7 @@ export function AlgerianGarden() {
 
         {/* Zellij threshold carpet connecting gallery terrazzo to courtyard */}
         <mesh position={[0, 0.006, 0]} receiveShadow>
-          <boxGeometry args={[2.38, 0.012, 0.56]} />
+          <boxGeometry args={[2.58, 0.012, 0.56]} />
           <meshStandardMaterial
             map={zellijTrim.map}
             normalMap={zellijTrim.normalMap}
@@ -553,7 +656,7 @@ export function AlgerianGarden() {
           />
         </mesh>
         <mesh position={[0, 0.008, 0.29]}>
-          <boxGeometry args={[2.44, 0.014, 0.05]} />
+          <boxGeometry args={[2.64, 0.014, 0.05]} />
           <meshStandardMaterial color={emeraldColor} roughness={0.28} />
         </mesh>
 
@@ -567,7 +670,7 @@ export function AlgerianGarden() {
         )}
 
         {/* Left Carved Cedarwood Arched Door Leaf */}
-        <group ref={leftPivotRef} position={[-1.17, 0, -0.02]}>
+        <group ref={leftPivotRef} position={[-1.24, 0, -0.02]}>
           <mesh
             geometry={leftLeafGeo}
             castShadow
@@ -587,7 +690,7 @@ export function AlgerianGarden() {
           </mesh>
           {/* Brass rosette & ring knocker on gallery + courtyard sides */}
           {[0.048, -0.048].map((hz, i) => (
-            <group key={i} position={[0.98, 1.06, hz]}>
+            <group key={i} position={[1.04, 1.06, hz]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
                 <cylinderGeometry args={[0.042, 0.042, 0.014, 16]} />
                 <meshStandardMaterial color="#CFA14E" metalness={0.88} roughness={0.24} />
@@ -601,7 +704,7 @@ export function AlgerianGarden() {
         </group>
 
         {/* Right Carved Cedarwood Arched Door Leaf */}
-        <group ref={rightPivotRef} position={[1.17, 0, -0.02]}>
+        <group ref={rightPivotRef} position={[1.24, 0, -0.02]}>
           <mesh
             geometry={rightLeafGeo}
             castShadow
@@ -620,7 +723,7 @@ export function AlgerianGarden() {
             />
           </mesh>
           {[0.048, -0.048].map((hz, i) => (
-            <group key={i} position={[-0.98, 1.06, hz]}>
+            <group key={i} position={[-1.04, 1.06, hz]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
                 <cylinderGeometry args={[0.042, 0.042, 0.014, 16]} />
                 <meshStandardMaterial color="#CFA14E" metalness={0.88} roughness={0.24} />
@@ -632,19 +735,12 @@ export function AlgerianGarden() {
             </group>
           ))}
         </group>
-
-        {/* Door collision while closed */}
-        {gardenDoorState !== 'open' && (
-          <RigidBody type="fixed" colliders={false}>
-            <CuboidCollider args={[1.18, 1.4, 0.14]} position={[0, 1.4, 0]} />
-          </RigidBody>
-        )}
       </group>
 
       {/* ==================== 2. ALGERIAN COURTYARD FLOOR & PHYSICS ==================== */}
       <RigidBody type="fixed" colliders={false} friction={1}>
-        <mesh position={[0, -0.05, centerZ]} receiveShadow>
-          <boxGeometry args={[gw, 0.1, glLen]} />
+        <mesh position={[0, -0.05, centerZ + 0.175]} receiveShadow>
+          <boxGeometry args={[gw, 0.1, glLen + 0.35]} />
           <meshStandardMaterial
             map={zellijFloor.map}
             normalMap={zellijFloor.normalMap}
@@ -653,17 +749,13 @@ export function AlgerianGarden() {
             metalness={0.04}
           />
         </mesh>
-        <CuboidCollider
-          args={[gw / 2, 0.1, glLen / 2]}
-          position={[0, -0.1, centerZ]}
-        />
 
-        {/* Emerald-green ceramic carpet border framing the central fountain (image_c2397ab7.png) */}
+        {/* Emerald-green ceramic carpet border framing the garden center table */}
         {[
-          { pos: [0, 0.004, fountainZ + 2.1] as [number, number, number], size: [4.3, 0.008, 0.12] as [number, number, number] },
-          { pos: [0, 0.004, fountainZ - 2.1] as [number, number, number], size: [4.3, 0.008, 0.12] as [number, number, number] },
-          { pos: [-2.1, 0.004, fountainZ] as [number, number, number], size: [0.12, 0.008, 4.3] as [number, number, number] },
-          { pos: [2.1, 0.004, fountainZ] as [number, number, number], size: [0.12, 0.008, 4.3] as [number, number, number] },
+          { pos: [0, 0.004, carpetCenterZ + 2.1] as [number, number, number], size: [4.3, 0.008, 0.12] as [number, number, number] },
+          { pos: [0, 0.004, carpetCenterZ - 2.1] as [number, number, number], size: [4.3, 0.008, 0.12] as [number, number, number] },
+          { pos: [-2.1, 0.004, carpetCenterZ] as [number, number, number], size: [0.12, 0.008, 4.3] as [number, number, number] },
+          { pos: [2.1, 0.004, carpetCenterZ] as [number, number, number], size: [0.12, 0.008, 4.3] as [number, number, number] },
         ].map((b, idx) => (
           <mesh key={`carpet-border-${idx}`} position={b.pos} receiveShadow>
             <boxGeometry args={b.size} />
@@ -760,10 +852,10 @@ export function AlgerianGarden() {
         />
 
         {/* South Courtyard Interior Wall Faces flanking Garden Door (Z = -20.35) */}
-        {[-3.35, 3.35].map((sx) => (
+        {[-3.4, 3.4].map((sx) => (
           <group key={`south-courtyard-${sx}`} position={[sx, 0, zSouth]}>
             <mesh position={[0, dadoH / 2, -0.025]} receiveShadow>
-              <boxGeometry args={[4.3, dadoH, 0.05]} />
+              <boxGeometry args={[4.2, dadoH, 0.05]} />
               <meshStandardMaterial
                 map={zellijWall.map}
                 normalMap={zellijWall.normalMap}
@@ -773,11 +865,11 @@ export function AlgerianGarden() {
               />
             </mesh>
             <mesh position={[0, dadoH + 0.05, -0.03]}>
-              <boxGeometry args={[4.3, 0.1, 0.06]} />
+              <boxGeometry args={[4.2, 0.1, 0.06]} />
               <meshStandardMaterial color={emeraldColor} roughness={0.28} />
             </mesh>
             <mesh position={[0, upperCenterY, -0.025]} receiveShadow>
-              <boxGeometry args={[4.3, upperH, 0.05]} />
+              <boxGeometry args={[4.2, upperH, 0.05]} />
               <meshStandardMaterial
                 map={stucco.map}
                 normalMap={stucco.normalMap}
@@ -790,7 +882,7 @@ export function AlgerianGarden() {
 
         {/* South Courtyard Upper Wall above Garden Door */}
         <mesh position={[0, dadoH + 1.9 + (gh - dadoH - 1.9) / 2, zSouth - 0.025]} receiveShadow>
-          <boxGeometry args={[2.5, gh - dadoH - 1.9, 0.05]} />
+          <boxGeometry args={[2.7, gh - dadoH - 1.9, 0.05]} />
           <meshStandardMaterial
             map={stucco.map}
             normalMap={stucco.normalMap}
@@ -798,9 +890,9 @@ export function AlgerianGarden() {
             roughness={0.86}
           />
         </mesh>
-        {/* South Courtyard Wall Colliders ensuring garden stays enclosed at X=±5.5..±1.2 */}
-        <CuboidCollider args={[2.15, gh / 2, 0.15]} position={[-3.35, gh / 2, zSouth + 0.1]} />
-        <CuboidCollider args={[2.15, gh / 2, 0.15]} position={[3.35, gh / 2, zSouth + 0.1]} />
+        {/* South Courtyard Wall Colliders ensuring garden stays enclosed at X=±5.5..±1.3 */}
+        <CuboidCollider args={[2.1, gh / 2, 0.1]} position={[-3.4, gh / 2, zSouth - 0.12]} />
+        <CuboidCollider args={[2.1, gh / 2, 0.1]} position={[3.4, gh / 2, zSouth - 0.12]} />
 
         {/* ==================== 4. NORTH COURTYARD ARCHED ALCOVES & RIAD SEATING (image_c2397ab7.png) ==================== */}
         {/* Central Grand Arch with Decorative Carved Cedar Patio Door */}
@@ -912,8 +1004,8 @@ export function AlgerianGarden() {
           </group>
         ))}
 
-        {/* ==================== 5. CENTRAL SCALLOPED MARBLE & ZELLIJ FOUNTAIN ==================== */}
-        <group position={[0, 0, fountainZ]}>
+        {/* ==================== 5. SCALLOPED MARBLE & ZELLIJ FOUNTAIN (NORTH ALCOVE PROMENADE) ==================== */}
+        <group position={[fountainX, 0, fountainZ]} scale={0.68}>
           {/* Octagonal zellij basin wall */}
           <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[1.18, 1.24, 0.28, 8]} />
@@ -972,7 +1064,7 @@ export function AlgerianGarden() {
               roughness={0.1}
             />
           </mesh>
-          <CylinderCollider args={[1.22, 0.5]} position={[0, 0.5, 0]} />
+          <CylinderCollider args={[0.84, 0.5]} position={[0, 0.5, 0]} />
         </group>
 
         {/* ==================== 6. LUSH CORNER GARDEN PLANTERS & MEDITERRANEAN FLORA ==================== */}
@@ -1018,8 +1110,8 @@ export function AlgerianGarden() {
         ))}
 
         {/* Terracotta pots flanking courtyard doorway & central fountain view */}
-        <TerracottaPlanterPot position={[-1.75, 0, zSouth - 0.52]} />
-        <TerracottaPlanterPot position={[1.75, 0, zSouth - 0.52]} />
+        <TerracottaPlanterPot position={[-1.95, 0, zSouth - 0.52]} />
+        <TerracottaPlanterPot position={[1.95, 0, zSouth - 0.52]} />
         <TerracottaPlanterPot position={[-1.45, 0, zNorth + 0.58]} />
         <TerracottaPlanterPot position={[1.45, 0, zNorth + 0.58]} />
 
@@ -1042,6 +1134,12 @@ export function AlgerianGarden() {
           <meshStandardMaterial color={emeraldColor} roughness={0.32} />
         </mesh>
       </RigidBody>
+
+      {/* Motorcycle showcase parked in the East courtyard terrace bay */}
+      <GardenMotorcycleShowcase
+        position={[3.85, 0, -25.6]}
+        rotation={[0, -Math.PI * 0.65, 0]}
+      />
 
       {/* Open Sunlit Mediterranean Sky Canopy strictly above courtyard (Y >= 4.55) */}
       <group position={[0, gh + 3.2, centerZ]}>
