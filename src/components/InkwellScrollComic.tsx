@@ -745,7 +745,7 @@ export function InkwellScrollComic({
             </p>
 
             <nav className="isc-nav" aria-label="Main">
-              <span className="isc-brand">Abdou's Folio</span>
+              <span className="isc-brand">Abdou's Portfolio</span>
               <div className="isc-cta-group">
                 {cta && (
                   <button

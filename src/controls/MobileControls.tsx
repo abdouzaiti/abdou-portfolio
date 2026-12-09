@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Compass, Footprints, Hand } from 'lucide-react';
+import { Compass, Hand } from 'lucide-react';
 import { canPlayerMoveInState } from '../app/GameState';
 import { useGameStore } from '../stores/gameStore';
 import { requestGyroscopePermission } from './GyroscopeControls';
 import { playerInputState } from './KeyboardControls';
 
-const JOYSTICK_RADIUS = 46;
+const JOYSTICK_RADIUS = 45;
 
 export function MobileControls() {
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
@@ -19,24 +19,31 @@ export function MobileControls() {
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
 
-  const padRef = useRef<HTMLDivElement>(null);
   const activePointerId = useRef<number | null>(null);
-  const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
+  const [touchPos, setTouchPos] = useState<{ x: number; y: number } | null>(null);
+  const [ballOffset, setBallOffset] = useState({ x: 0, y: 0 });
   const [isRunning, setIsRunning] = useState(false);
 
   if (!touchControlsEnabled || !canPlayerMoveInState(experienceState)) {
     return null;
   }
 
-  const updateStickFromPointer = (clientX: number, clientY: number) => {
-    const pad = padRef.current;
-    if (!pad) return;
-    const rect = pad.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Ignore if touching on right side action buttons
+    if (e.clientX > window.innerWidth * 0.55) return;
+    if (activePointerId.current !== null) return;
 
-    let dx = clientX - cx;
-    let dy = clientY - cy;
+    activePointerId.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setTouchPos({ x: e.clientX, y: e.clientY });
+    setBallOffset({ x: 0, y: 0 });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerId.current !== e.pointerId || !touchPos) return;
+
+    let dx = e.clientX - touchPos.x;
+    let dy = e.clientY - touchPos.y;
     const dist = Math.hypot(dx, dy);
 
     if (dist > JOYSTICK_RADIUS) {
@@ -45,44 +52,26 @@ export function MobileControls() {
     }
 
     const normX = dx / JOYSTICK_RADIUS;
-    const normY = -dy / JOYSTICK_RADIUS; // +Y is forward
+    const normY = -dy / JOYSTICK_RADIUS; // +Y forward
     const mag = Math.min(1, dist / JOYSTICK_RADIUS);
 
     playerInputState.joystickX = normX;
     playerInputState.joystickY = normY;
-    const runningNow = mag > 0.78;
+    const runningNow = mag > 0.75;
     playerInputState.run = runningNow;
     setIsRunning(runningNow);
-    setKnobOffset({ x: dx, y: dy });
-  };
-
-  const resetStick = () => {
-    activePointerId.current = null;
-    playerInputState.joystickX = 0;
-    playerInputState.joystickY = 0;
-    playerInputState.run = false;
-    setIsRunning(false);
-    setKnobOffset({ x: 0, y: 0 });
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (activePointerId.current !== null) return;
-    activePointerId.current = e.pointerId;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    updateStickFromPointer(e.clientX, e.clientY);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerId.current !== e.pointerId) return;
-    e.stopPropagation();
-    updateStickFromPointer(e.clientX, e.clientY);
+    setBallOffset({ x: dx, y: dy });
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (activePointerId.current !== e.pointerId) return;
-    e.stopPropagation();
-    resetStick();
+    activePointerId.current = null;
+    setTouchPos(null);
+    setBallOffset({ x: 0, y: 0 });
+    playerInputState.joystickX = 0;
+    playerInputState.joystickY = 0;
+    playerInputState.run = false;
+    setIsRunning(false);
   };
 
   const handleToggleGyro = async () => {
@@ -104,48 +93,48 @@ export function MobileControls() {
   };
 
   return (
-    <div className="fixed inset-0 z-30 pointer-events-none">
-      {/* Left Virtual Walking Joystick */}
-      <div className="fixed bottom-16 left-5 sm:left-8 pointer-events-auto flex flex-col items-center gap-2">
+    <div
+      className="fixed inset-0 z-30 pointer-events-auto touch-none"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
+      {/* Dynamic Floating Joystick (Skinny black circle line + small black ball) */}
+      {touchPos && (
         <div
-          ref={padRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          role="slider"
-          aria-label="Movement joystick"
-          aria-valuetext={isRunning ? 'Running' : 'Walking'}
-          className="relative w-28 h-28 rounded-full bg-[#14161B]/80 border border-[#D6C7B2]/55 shadow-xl touch-none flex items-center justify-center cursor-grab active:cursor-grabbing"
+          style={{
+            position: 'absolute',
+            left: touchPos.x,
+            top: touchPos.y,
+            transform: 'translate(-50%, -50%)',
+          }}
+          className="pointer-events-none"
         >
-          {/* Inner directional guide ring */}
-          <div className="w-16 h-16 rounded-full border border-[#D6C7B2]/20 pointer-events-none" />
-
-          {/* Movable thumb puck */}
-          <div
-            style={{
-              transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
-            }}
-            className={`absolute w-12 h-12 rounded-full border shadow-md flex items-center justify-center pointer-events-none transition-colors ${
-              isRunning
-                ? 'bg-[#EFE7DA] border-[#F4F5F7] text-[#111215]'
-                : 'bg-[#22252C] border-[#D6C7B2] text-[#EFE7DA]'
-            }`}
-          >
-            <Footprints className="w-4 h-4" />
+          {/* Skinny black circle line */}
+          <div className="w-24 h-24 rounded-full border border-black/60 bg-black/5 flex items-center justify-center">
+            {/* Small black ball moving relative to touch offset */}
+            <div
+              style={{
+                transform: `translate(${ballOffset.x}px, ${ballOffset.y}px)`,
+              }}
+              className={`w-5 h-5 rounded-full bg-black shadow-md transition-transform duration-75 ${
+                isRunning ? 'scale-125 bg-neutral-900' : ''
+              }`}
+            />
           </div>
         </div>
-        <span className="text-[11px] tracking-wider uppercase text-[#B8BEC8]/90">
-          {isRunning ? 'Running' : 'Walk'}
-        </span>
-      </div>
+      )}
 
       {/* Right Action Cluster: Interact, Hand Lead & Gyroscope Toggles */}
       <div className="fixed bottom-16 right-5 sm:right-8 pointer-events-auto flex flex-col items-end gap-2.5">
         {activeTarget && (
           <button
             type="button"
-            onClick={handleInteract}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleInteract();
+            }}
             className="flex items-center gap-2.5 px-5 py-3.5 bg-[#EFE7DA] text-[#111215] border border-[#D6C7B2] shadow-xl active:scale-95 transition-transform cursor-pointer"
           >
             <Hand className="w-4 h-4" />
@@ -163,7 +152,10 @@ export function MobileControls() {
 
         <button
           type="button"
-          onClick={toggleHandLeading}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleHandLeading();
+          }}
           aria-pressed={handLeadingEnabled}
           className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border shadow-lg transition-colors cursor-pointer ${
             handLeadingEnabled
@@ -179,7 +171,10 @@ export function MobileControls() {
 
         <button
           type="button"
-          onClick={handleToggleGyro}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleToggleGyro();
+          }}
           aria-pressed={gyroEnabled}
           className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border shadow-lg transition-colors cursor-pointer ${
             gyroEnabled
