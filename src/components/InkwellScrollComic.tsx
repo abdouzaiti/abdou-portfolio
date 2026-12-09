@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { X } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
 export type ComicLink = { label: string; href?: string; onClick?: () => void };
 
@@ -129,8 +129,11 @@ const ISC_CSS = `
 .isc-title-ch { display: inline-block; }
 .isc-disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--isc-red); z-index: 40; pointer-events: none; }
 .isc-outro { position: absolute; left: 0; right: 0; z-index: 50; margin: 0; padding: 0 var(--isc-g); text-align: center; color: #F4F5F7; }
-.isc-outro-t { display: block; font-family: var(--isc-serif); font-style: italic; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; color: #FFF5E8; }
-.isc-outro-s { display: block; margin-top: 20px; font-family: var(--isc-type); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--isc-ochre); opacity: 0.9; }
+.isc-outro-t { display: flex; align-items: center; justify-content: center; width: 1316px; max-width: 100%; height: 190px; margin: 0 auto; font-family: var(--isc-serif); font-style: italic; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; color: #FFF5E8; }
+.isc-outro-s { display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; font-family: var(--isc-type); font-size: 16px; letter-spacing: 0.04em; color: var(--isc-ochre); opacity: 0.95; user-select: text; }
+.isc-copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(214, 199, 178, 0.45); background: rgba(24, 26, 32, 0.85); color: #EFE7DA; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.isc-copy-btn:hover { border-color: var(--isc-ochre); background: #22252C; }
+.isc-copy-btn.is-copied { border-color: var(--isc-ochre); background: var(--isc-ochre); color: #111215; }
 .isc-hint { position: absolute; left: 50%; bottom: 18px; z-index: 30; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--isc-ochre); opacity: 0.8; }
 .isc-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) { .isc-caret { animation: none; } .isc-cta { transition: none; } }
@@ -159,6 +162,16 @@ export function InkwellScrollComic({
   const discRef = React.useRef(null as HTMLDivElement | null);
   const outroRef = React.useRef(null as HTMLParagraphElement | null);
   const hintRef = React.useRef(null as HTMLSpanElement | null);
+  const [copied, setCopied] = React.useState(false);
+
+  const handleCopyEmail = React.useCallback(() => {
+    const email = 'zaitiabdou27@gmail.com';
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(email).catch(() => {});
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }, []);
 
   React.useEffect(() => {
     const root = rootRef.current,
@@ -740,7 +753,20 @@ export function InkwellScrollComic({
             >
               <span className="isc-outro-t">{outro}</span>
               <span className="isc-outro-s">
-                {name} &middot; Software Architecture & 3D Design
+                <span>zaitiabdou27@gmail.com</span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={`isc-copy-btn${copied ? ' is-copied' : ''}`}
+                  aria-label={copied ? 'Email copied' : 'Copy email address'}
+                  title={copied ? 'Copied' : 'Copy email'}
+                >
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
               </span>
             </p>
 
