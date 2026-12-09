@@ -29,8 +29,8 @@ export function MobileControls() {
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Ignore if touching on right side action buttons
-    if (e.clientX > window.innerWidth * 0.55) return;
+    // Only handle touch on the left half of the screen for movement joystick
+    if (e.clientX > window.innerWidth * 0.5) return;
     if (activePointerId.current !== null) return;
 
     activePointerId.current = e.pointerId;
@@ -93,41 +93,44 @@ export function MobileControls() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-30 pointer-events-auto touch-none"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-    >
-      {/* Dynamic Floating Joystick (Skinny black circle line + small black ball) */}
-      {touchPos && (
-        <div
-          style={{
-            position: 'absolute',
-            left: touchPos.x,
-            top: touchPos.y,
-            transform: 'translate(-50%, -50%)',
-          }}
-          className="pointer-events-none"
-        >
-          {/* Skinny black circle line */}
-          <div className="w-24 h-24 rounded-full border border-black/60 bg-black/5 flex items-center justify-center">
-            {/* Small black ball moving relative to touch offset */}
-            <div
-              style={{
-                transform: `translate(${ballOffset.x}px, ${ballOffset.y}px)`,
-              }}
-              className={`w-5 h-5 rounded-full bg-black shadow-md transition-transform duration-75 ${
-                isRunning ? 'scale-125 bg-neutral-900' : ''
-              }`}
-            />
+    <>
+      {/* Left-half touch area for floating movement joystick, leaving right-half free for camera look drag */}
+      <div
+        className="fixed top-0 bottom-0 left-0 w-1/2 z-30 pointer-events-auto touch-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        {/* Dynamic Floating Joystick (Skinny black circle line + small black ball) */}
+        {touchPos && (
+          <div
+            style={{
+              position: 'absolute',
+              left: touchPos.x,
+              top: touchPos.y,
+              transform: 'translate(-50%, -50%)',
+            }}
+            className="pointer-events-none"
+          >
+            {/* Skinny black circle line */}
+            <div className="w-24 h-24 rounded-full border border-black/60 bg-black/5 flex items-center justify-center">
+              {/* Small black ball moving relative to touch offset */}
+              <div
+                style={{
+                  transform: `translate(${ballOffset.x}px, ${ballOffset.y}px)`,
+                }}
+                className={`w-5 h-5 rounded-full bg-black shadow-md transition-transform duration-75 ${
+                  isRunning ? 'scale-125 bg-neutral-900' : ''
+                }`}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Right Action Cluster: Interact, Hand Lead & Gyroscope Toggles */}
-      <div className="fixed bottom-16 right-5 sm:right-8 pointer-events-auto flex flex-col items-end gap-2.5">
+      {/* Right Action Cluster & Controls: Interact, Hand Lead & Gyroscope Toggles */}
+      <div className="fixed bottom-16 right-5 sm:right-8 z-30 pointer-events-auto flex flex-col items-end gap-2.5">
         {activeTarget && (
           <button
             type="button"
@@ -188,6 +191,6 @@ export function MobileControls() {
           </span>
         </button>
       </div>
-    </div>
+    </>
   );
 }
