@@ -98,7 +98,7 @@ export function CharacterController() {
     if (
       store.gardenDoorState === 'closed' &&
       store.currentZone === 'museum' &&
-      distToGardenDoor < 3.0
+      distToGardenDoor < 3.6
     ) {
       store.triggerGardenDoorOpen();
     }
@@ -106,8 +106,8 @@ export function CharacterController() {
     const isNearGardenDoor =
       store.gardenDoorState === 'closed' &&
       store.currentZone === 'museum' &&
-      distToGardenDoor >= 3.0 &&
-      distToGardenDoor < 4.0;
+      distToGardenDoor >= 3.6 &&
+      distToGardenDoor < 4.5;
 
     if (isNearGardenDoor) {
       if (store.activeTarget?.id !== 'garden-double-door') {
