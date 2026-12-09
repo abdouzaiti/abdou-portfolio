@@ -112,7 +112,7 @@ export function CharacterController() {
         minDistance = distToBook;
         closestFrame = {
           id: 'floating-archives-book',
-          title: 'Exhibition Folio Book',
+          title: 'Portfolio Book',
         } as any;
       }
 

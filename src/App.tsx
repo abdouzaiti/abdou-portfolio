@@ -177,7 +177,7 @@ export default function App() {
           className="fixed inset-0 z-50 bg-[#111215]"
           role="dialog"
           aria-modal="true"
-          aria-label="Abderrahmane's Archival Folio"
+          aria-label="Abderrahmane's Portfolio Book"
         >
           <InkwellScrollComic
             name="Abderrahmane"

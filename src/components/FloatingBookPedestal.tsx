@@ -6,57 +6,52 @@ import { PALETTE } from '../app/GameState';
 import { useGameStore } from '../stores/gameStore';
 
 /**
- * Creates an archival parchment canvas texture for the open book pages.
+ * Creates crisp archival parchment canvas textures for left and right book pages.
  */
-function createBookPagesTexture(maxAniso: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 768;
-  const ctx = canvas.getContext('2d')!;
+function createBookPageTextures(maxAniso: number): {
+  leftTex: THREE.CanvasTexture;
+  rightTex: THREE.CanvasTexture;
+} {
+  // ---- LEFT PAGE (512x768) ----
+  const leftCanvas = document.createElement('canvas');
+  leftCanvas.width = 512;
+  leftCanvas.height = 768;
+  const lCtx = leftCanvas.getContext('2d')!;
 
-  // Warm cotton parchment tone
-  ctx.fillStyle = '#F5F3EC';
-  ctx.fillRect(0, 0, 1024, 768);
+  lCtx.fillStyle = '#F5F3EC';
+  lCtx.fillRect(0, 0, 512, 768);
 
-  // Subtle paper grain / age vignette
-  const grad = ctx.createLinearGradient(0, 0, 1024, 0);
-  grad.addColorStop(0, 'rgba(215, 206, 190, 0.45)');
-  grad.addColorStop(0.04, 'rgba(245, 243, 236, 0.05)');
-  grad.addColorStop(0.48, 'rgba(240, 236, 226, 0.1)');
-  grad.addColorStop(0.5, 'rgba(165, 154, 138, 0.6)'); // Gutter shadow
-  grad.addColorStop(0.52, 'rgba(240, 236, 226, 0.1)');
-  grad.addColorStop(0.96, 'rgba(245, 243, 236, 0.05)');
-  grad.addColorStop(1, 'rgba(215, 206, 190, 0.45)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 768);
+  const lGrad = lCtx.createLinearGradient(0, 0, 512, 0);
+  lGrad.addColorStop(0, 'rgba(215, 206, 190, 0.45)');
+  lGrad.addColorStop(0.08, 'rgba(245, 243, 236, 0.05)');
+  lGrad.addColorStop(0.92, 'rgba(240, 236, 226, 0.1)');
+  lGrad.addColorStop(1, 'rgba(165, 154, 138, 0.55)'); // Spine gutter shadow
+  lCtx.fillStyle = lGrad;
+  lCtx.fillRect(0, 0, 512, 768);
 
-  // Delicate gilded hairline border on both pages
-  ctx.strokeStyle = '#CBBBA2';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, 436, 672);
-  ctx.strokeRect(540, 48, 436, 672);
+  lCtx.strokeStyle = '#CBBBA2';
+  lCtx.lineWidth = 2;
+  lCtx.strokeRect(38, 48, 436, 672);
 
-  // LEFT PAGE TYPOGRAPHY
-  ctx.fillStyle = '#A3927B';
-  ctx.font = '500 20px "Cormorant Garamond", serif';
-  ctx.letterSpacing = '4px';
-  ctx.fillText('ABDERRAHMANE ZAITI', 88, 110);
+  lCtx.fillStyle = '#A3927B';
+  lCtx.font = '500 20px "Cormorant Garamond", serif';
+  lCtx.letterSpacing = '4px';
+  lCtx.fillText('ABDERRAHMANE ZAITI', 74, 110);
 
-  ctx.fillStyle = '#22252C';
-  ctx.font = '600 32px "Cormorant Garamond", serif';
-  ctx.letterSpacing = '2px';
-  ctx.fillText('ARCHIVAL FOLIO', 88, 160);
+  lCtx.fillStyle = '#22252C';
+  lCtx.font = '600 32px "Cormorant Garamond", serif';
+  lCtx.letterSpacing = '2px';
+  lCtx.fillText('PORTFOLIO BOOK', 74, 160);
 
-  ctx.strokeStyle = '#D6C7B2';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(88, 185);
-  ctx.lineTo(260, 185);
-  ctx.stroke();
+  lCtx.strokeStyle = '#D6C7B2';
+  lCtx.lineWidth = 1.5;
+  lCtx.beginPath();
+  lCtx.moveTo(74, 185);
+  lCtx.lineTo(246, 185);
+  lCtx.stroke();
 
-  // Monograph narrative text lines
-  ctx.fillStyle = '#4E5360';
-  ctx.font = '400 16px "Plus Jakarta Sans", sans-serif';
+  lCtx.fillStyle = '#4E5360';
+  lCtx.font = '400 16px "Plus Jakarta Sans", sans-serif';
   const lines = [
     'Welcome to my humble digital museum.',
     'Here, I showcase my work, creative projects,',
@@ -75,72 +70,96 @@ function createBookPagesTexture(maxAniso: number): THREE.CanvasTexture {
       curY += 12;
       continue;
     }
-    ctx.fillText(line, 88, curY);
+    lCtx.fillText(line, 74, curY);
     curY += 28;
   }
 
-  // RIGHT PAGE: ARCHIVAL PORTRAIT CAMEO & CAPTIONS
-  ctx.fillStyle = '#A3927B';
-  ctx.font = '500 18px "Cormorant Garamond", serif';
-  ctx.letterSpacing = '3px';
-  ctx.fillText('EXHIBITION FOLIO', 580, 110);
+  lCtx.fillStyle = '#A3927B';
+  lCtx.font = 'italic 16px "Cormorant Garamond", serif';
+  lCtx.fillText('Portfolio I · 2026', 74, 670);
 
-  // Gilded placeholder frame while portrait loads
-  ctx.strokeStyle = '#D6C7B2';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(580, 140, 356, 330);
-  ctx.fillStyle = '#1A1D24';
-  ctx.fillRect(580, 140, 356, 330);
+  const leftTex = new THREE.CanvasTexture(leftCanvas);
+  leftTex.colorSpace = THREE.SRGBColorSpace;
+  leftTex.anisotropy = maxAniso;
+  leftTex.minFilter = THREE.LinearMipmapLinearFilter;
+  leftTex.magFilter = THREE.LinearFilter;
+  leftTex.generateMipmaps = true;
 
-  ctx.fillStyle = '#EFE7DA';
-  ctx.font = '600 22px "Cormorant Garamond", serif';
-  ctx.fillText('ABDERRAHMANE ZAITI', 580, 504);
+  // ---- RIGHT PAGE (512x768) ----
+  const rightCanvas = document.createElement('canvas');
+  rightCanvas.width = 512;
+  rightCanvas.height = 768;
+  const rCtx = rightCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#6E7480';
-  ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Software Engineering · Interactive 3D · Architecture', 580, 528);
+  rCtx.fillStyle = '#F5F3EC';
+  rCtx.fillRect(0, 0, 512, 768);
 
-  ctx.fillStyle = '#A3927B';
-  ctx.font = 'italic 16px "Cormorant Garamond", serif';
-  ctx.fillText('Click book or press E to read the illustrated comic folio →', 580, 564);
+  const rGrad = rCtx.createLinearGradient(0, 0, 512, 0);
+  rGrad.addColorStop(0, 'rgba(165, 154, 138, 0.55)'); // Spine gutter shadow
+  rGrad.addColorStop(0.08, 'rgba(240, 236, 226, 0.1)');
+  rGrad.addColorStop(0.92, 'rgba(245, 243, 236, 0.05)');
+  rGrad.addColorStop(1, 'rgba(215, 206, 190, 0.45)');
+  rCtx.fillStyle = rGrad;
+  rCtx.fillRect(0, 0, 512, 768);
 
-  // Bottom pagination & signature
-  ctx.fillStyle = '#A3927B';
-  ctx.font = 'italic 16px "Cormorant Garamond", serif';
-  ctx.fillText('Folio I · 2026', 88, 670);
-  ctx.fillText('Mostaganem, Algeria', 800, 670);
+  rCtx.strokeStyle = '#CBBBA2';
+  rCtx.lineWidth = 2;
+  rCtx.strokeRect(38, 48, 436, 672);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAniso;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true;
+  rCtx.fillStyle = '#A3927B';
+  rCtx.font = '500 18px "Cormorant Garamond", serif';
+  rCtx.letterSpacing = '3px';
+  rCtx.fillText('ABDOU PORTFOLIO', 74, 110);
+
+  rCtx.strokeStyle = '#D6C7B2';
+  rCtx.lineWidth = 2;
+  rCtx.strokeRect(74, 140, 364, 340);
+  rCtx.fillStyle = '#1A1D24';
+  rCtx.fillRect(74, 140, 364, 340);
+
+  rCtx.fillStyle = '#22252C';
+  rCtx.font = '600 22px "Cormorant Garamond", serif';
+  rCtx.fillText('ABDERRAHMANE ZAITI', 74, 520);
+
+  rCtx.fillStyle = '#6E7480';
+  rCtx.font = '500 14px "Plus Jakarta Sans", sans-serif';
+  rCtx.fillText('Software Engineering · Interactive 3D', 74, 548);
+
+  rCtx.fillStyle = '#A3927B';
+  rCtx.font = 'italic 16px "Cormorant Garamond", serif';
+  rCtx.fillText('Click book or press E to read →', 74, 586);
+  rCtx.fillText('Mostaganem, Algeria', 300, 670);
+
+  const rightTex = new THREE.CanvasTexture(rightCanvas);
+  rightTex.colorSpace = THREE.SRGBColorSpace;
+  rightTex.anisotropy = maxAniso;
+  rightTex.minFilter = THREE.LinearMipmapLinearFilter;
+  rightTex.magFilter = THREE.LinearFilter;
+  rightTex.generateMipmaps = true;
 
   // Asynchronously paint real artwork portrait onto the open right page
   const portraitImg = new Image();
   portraitImg.crossOrigin = 'anonymous';
   portraitImg.src = '/comic-face.png';
   portraitImg.onload = () => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(582, 142, 352, 326);
-    ctx.clip();
+    rCtx.save();
+    rCtx.beginPath();
+    rCtx.rect(76, 142, 360, 336);
+    rCtx.clip();
     const aspect = portraitImg.width / portraitImg.height;
-    const targetW = 352;
+    const targetW = 360;
     const targetH = targetW / aspect;
-    ctx.drawImage(portraitImg, 582, 142, targetW, targetH);
-    ctx.restore();
+    rCtx.drawImage(portraitImg, 76, 142, targetW, targetH);
+    rCtx.restore();
 
-    // Refined gold accent border over the rendered photo
-    ctx.strokeStyle = '#D6C7B2';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(580, 140, 356, 330);
+    rCtx.strokeStyle = '#D6C7B2';
+    rCtx.lineWidth = 2.5;
+    rCtx.strokeRect(74, 140, 364, 340);
 
-    tex.needsUpdate = true;
+    rightTex.needsUpdate = true;
   };
 
-  return tex;
+  return { leftTex, rightTex };
 }
 
 export function FloatingBookPedestal() {
@@ -150,13 +169,17 @@ export function FloatingBookPedestal() {
   const [hovered, setHovered] = useState(false);
   const openComicBook = useGameStore((s) => s.openComicBook);
 
-  const pagesTex = useMemo(() => createBookPagesTexture(maxAniso), [maxAniso]);
+  const { leftTex, rightTex } = useMemo(
+    () => createBookPageTextures(maxAniso),
+    [maxAniso],
+  );
 
   useEffect(() => {
     return () => {
-      pagesTex.dispose();
+      leftTex.dispose();
+      rightTex.dispose();
     };
-  }, [pagesTex]);
+  }, [leftTex, rightTex]);
 
   // Handle cursor feedback
   useEffect(() => {
@@ -367,9 +390,9 @@ export function FloatingBookPedestal() {
             metalness={0.2}
           />
         </mesh>
-        {/* Curved Spine */}
-        <mesh position={[0, -0.024, 0]}>
-          <cylinderGeometry args={[0.034, 0.034, 0.62, 16, 1, false, 0, Math.PI]} />
+        {/* Clean Horizontal Binding Spine */}
+        <mesh position={[0, -0.004, 0]}>
+          <boxGeometry args={[0.048, 0.012, 0.62]} />
           <meshStandardMaterial
             color="#14151A"
             roughness={0.65}
@@ -397,41 +420,31 @@ export function FloatingBookPedestal() {
           />
         </mesh>
 
-        {/* Open Folio Pages Surface (textured with archival typography) */}
+        {/* Open Folio Pages Surface (flush with gilded page blocks) */}
         {/* Left Page Leaf */}
         <mesh
-          position={[-0.23, 0.008, 0]}
-          rotation={[-Math.PI / 2, 0, -0.075]}
+          position={[-0.235, 0.005, 0]}
+          rotation={[-Math.PI / 2, -0.08, 0]}
           receiveShadow
         >
           <planeGeometry args={[0.43, 0.58]} />
           <meshBasicMaterial
-            map={pagesTex}
+            map={leftTex}
             toneMapped={false}
             fog={false}
           />
         </mesh>
         {/* Right Page Leaf */}
         <mesh
-          position={[0.23, 0.008, 0]}
-          rotation={[-Math.PI / 2, 0, 0.075]}
+          position={[0.235, 0.005, 0]}
+          rotation={[-Math.PI / 2, 0.08, 0]}
           receiveShadow
         >
           <planeGeometry args={[0.43, 0.58]} />
           <meshBasicMaterial
-            map={pagesTex}
+            map={rightTex}
             toneMapped={false}
             fog={false}
-          />
-        </mesh>
-
-        {/* Champagne Silk Bookmark Ribbon hanging from the spine */}
-        <mesh position={[0.02, -0.08, 0.16]} rotation={[0.4, 0.1, -0.2]}>
-          <boxGeometry args={[0.016, 0.22, 0.003]} />
-          <meshStandardMaterial
-            color={PALETTE.champagne}
-            roughness={0.35}
-            metalness={0.7}
           />
         </mesh>
       </group>

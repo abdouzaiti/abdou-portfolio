@@ -132,7 +132,7 @@ export function MobileControls() {
               {activeTarget.type === 'door'
                 ? 'Open Door'
                 : activeTarget.id === 'floating-archives-book'
-                  ? 'Open Folio'
+                  ? 'Open Portfolio'
                   : activeTarget.type === 'photo'
                     ? 'View Project'
                     : activeTarget.label}
