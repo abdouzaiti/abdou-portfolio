@@ -165,6 +165,7 @@ export default function App() {
         >
           <InkwellScrollComic
             name="Abderrahmane"
+            outro="You have a challenge? Let's build the solution."
             onClose={closeComicBook}
             cta={{
               label: 'Return to Gallery',

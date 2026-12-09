@@ -272,10 +272,10 @@ export function InkwellScrollComic({
         'px,' +
         (wide.h * 0.06 + ts * 0.08).toFixed(1) +
         'px,0)';
-      outroEl.style.top = H * 0.36 + 'px';
+      outroEl.style.top = H * 0.44 + 'px';
       const ot = q(outroEl, '.isc-outro-t');
       ot.style.fontSize =
-        Math.min(W * (portrait ? 0.1 : 0.062), H * 0.11) + 'px';
+        Math.min(W * (portrait ? 0.12 : 0.078), H * 0.14) + 'px';
       placeCaps();
     };
 
