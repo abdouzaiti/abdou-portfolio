@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -16,6 +16,7 @@ import { PauseMenu } from './components/PauseMenu';
 import { HandLeadingControls } from './controls/HandLeadingControls';
 import { MobileControls } from './controls/MobileControls';
 import { useGameStore } from './stores/gameStore';
+import { museumMusic } from './utils/museumMusic';
 
 export default function App() {
   const experienceState = useGameStore((s) => s.experienceState);
@@ -29,7 +30,22 @@ export default function App() {
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
+  const audioUnlocked = useGameStore((s) => s.audioUnlocked);
   const [hudExpanded, setHudExpanded] = useState(true);
+
+  useEffect(() => {
+    if (audioUnlocked && !isMuted) {
+      museumMusic.start();
+    }
+  }, [audioUnlocked, isMuted]);
+
+  const handleToggleSound = () => {
+    const willUnmute = isMuted;
+    toggleMute();
+    if (willUnmute) {
+      museumMusic.start();
+    }
+  };
 
   const showHud = experienceState !== 'loading';
 
@@ -64,7 +80,7 @@ export default function App() {
             <div className="fixed top-4 right-4 z-20 flex items-center gap-2">
               <button
                 type="button"
-                onClick={toggleMute}
+                onClick={handleToggleSound}
                 aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                 className="inline-flex items-center justify-center w-10 h-10 bg-[#14161B]/90 border border-[#2A2E37] text-[#EFE7DA] cursor-pointer"
               >
@@ -123,7 +139,7 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={toggleMute}
+                    onClick={handleToggleSound}
                     aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                     className="inline-flex items-center gap-1.5 text-[#F4F5F7] hover:text-[#EFE7DA] transition-colors cursor-pointer whitespace-nowrap"
                   >

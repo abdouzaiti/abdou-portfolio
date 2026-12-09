@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { requestGyroscopePermission } from '../controls/GyroscopeControls';
 import { useGameStore } from '../stores/gameStore';
+import { museumMusic } from '../utils/museumMusic';
 import { soundEffects } from '../utils/soundEffects';
 
 export function LoadingScreen() {
@@ -18,10 +18,8 @@ export function LoadingScreen() {
 
   const handleEnter = () => {
     soundEffects.playUiChime();
-    if (touchControlsEnabled) {
-      void requestGyroscopePermission();
-    }
     startExperience();
+    museumMusic.start();
   };
 
   return (
@@ -46,7 +44,7 @@ export function LoadingScreen() {
 
         <p className="mt-8 text-xs text-[#7D8490]">
           {touchControlsEnabled
-            ? 'Joystick to walk · Turn phone or drag to look · Tap Open to interact'
+            ? 'Bottom-left drag to walk · Drag screen to look · Tap to interact'
             : 'WASD to walk · Drag to look · Shift to run · E to interact'}
         </p>
       </div>
