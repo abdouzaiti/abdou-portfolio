@@ -60,6 +60,8 @@ export function KeyboardControls() {
             store.doorState === 'closed'
           ) {
             store.triggerDoorOpen();
+          } else if (store.activeTarget?.id === 'floating-archives-book') {
+            store.openComicBook();
           } else if (store.activeTarget?.type === 'photo') {
             store.openFrameInspection(store.activeTarget.id);
           }
@@ -67,7 +69,9 @@ export function KeyboardControls() {
         }
         case 'Escape': {
           const store = useGameStore.getState();
-          if (store.experienceState === 'viewing-photo') {
+          if (store.isComicBookOpen) {
+            store.closeComicBook();
+          } else if (store.experienceState === 'viewing-photo') {
             store.closeFrameInspection();
           } else {
             store.togglePause();

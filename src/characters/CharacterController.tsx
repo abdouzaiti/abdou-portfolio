@@ -106,6 +106,16 @@ export function CharacterController() {
         }
       }
 
+      // Proximity check for central floating archival book pedestal
+      const distToBook = Math.hypot(t.x, t.z - -5.8);
+      if (distToBook < 2.4 && distToBook < minDistance) {
+        minDistance = distToBook;
+        closestFrame = {
+          id: 'floating-archives-book',
+          title: 'Exhibition Folio Book',
+        } as any;
+      }
+
       if (closestFrame) {
         if (store.activeTarget?.id !== closestFrame.id) {
           store.setActiveTarget({

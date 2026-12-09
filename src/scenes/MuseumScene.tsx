@@ -1,4 +1,5 @@
 import { PALETTE } from '../app/GameState';
+import { FloatingBookPedestal } from '../components/FloatingBookPedestal';
 import { VintageFrames } from '../components/PhotoFrame';
 import { MUSEUM_FRAME_LAYOUT } from '../data/frameLayout';
 
@@ -7,6 +8,9 @@ export function MuseumScene() {
     <group name="museum-scene">
       {/* Modern anodized architectural frames mounted on all 4 perimeter walls & 4 central monolith faces */}
       <VintageFrames placements={MUSEUM_FRAME_LAYOUT} />
+
+      {/* Central architectural display table with levitating archival book */}
+      <FloatingBookPedestal />
 
       {/* Contemporary upholstered gallery seating benches flanking the central foyer */}
       {[-4.2, 4.2].map((xPos) => (

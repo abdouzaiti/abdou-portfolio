@@ -53,6 +53,9 @@ interface GameStoreState {
   triggerDoorOpen: () => void;
   completeDoorOpen: () => void;
   markEnteredMuseum: () => void;
+  isComicBookOpen: boolean;
+  openComicBook: () => void;
+  closeComicBook: () => void;
   openFrameInspection: (frameId: string) => void;
   closeFrameInspection: () => void;
   resetToHallway: () => void;
@@ -189,6 +192,38 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
   },
 
+  isComicBookOpen: false,
+
+  openComicBook: () => {
+    const { experienceState } = get();
+    if (
+      experienceState === 'hallway' ||
+      experienceState === 'museum-intro' ||
+      experienceState === 'exploring'
+    ) {
+      set({
+        stateBeforePause: experienceState,
+        experienceState: 'viewing-photo',
+        isComicBookOpen: true,
+      });
+    } else {
+      set({ isComicBookOpen: true });
+    }
+  },
+
+  closeComicBook: () => {
+    const { experienceState, stateBeforePause } = get();
+    set({
+      isComicBookOpen: false,
+      experienceState:
+        experienceState === 'viewing-photo'
+          ? stateBeforePause === 'viewing-photo'
+            ? 'exploring'
+            : stateBeforePause
+          : experienceState,
+    });
+  },
+
   openFrameInspection: (frameId) => {
     const { experienceState } = get();
     if (
@@ -223,6 +258,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currentZone: 'hallway',
       activeTarget: null,
       inspectedFrameId: null,
+      isComicBookOpen: false,
       hasEnteredMuseum: false,
       resetCounter: s.resetCounter + 1,
     })),

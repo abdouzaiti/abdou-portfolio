@@ -13,6 +13,7 @@ export function MobileControls() {
   const activeTarget = useGameStore((s) => s.activeTarget);
   const triggerDoorOpen = useGameStore((s) => s.triggerDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
+  const openComicBook = useGameStore((s) => s.openComicBook);
   const gyroEnabled = useGameStore((s) => s.gyroEnabled);
   const setGyroEnabled = useGameStore((s) => s.setGyroEnabled);
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
@@ -95,6 +96,8 @@ export function MobileControls() {
   const handleInteract = () => {
     if (activeTarget?.type === 'door') {
       triggerDoorOpen();
+    } else if (activeTarget?.id === 'floating-archives-book') {
+      openComicBook();
     } else if (activeTarget?.type === 'photo') {
       openFrameInspection(activeTarget.id);
     }
@@ -149,9 +152,11 @@ export function MobileControls() {
             <span className="text-sm font-semibold whitespace-nowrap">
               {activeTarget.type === 'door'
                 ? 'Open Door'
-                : activeTarget.type === 'photo'
-                  ? 'View Project'
-                  : activeTarget.label}
+                : activeTarget.id === 'floating-archives-book'
+                  ? 'Open Folio'
+                  : activeTarget.type === 'photo'
+                    ? 'View Project'
+                    : activeTarget.label}
             </span>
           </button>
         )}

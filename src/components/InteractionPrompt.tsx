@@ -6,6 +6,7 @@ export function InteractionPrompt() {
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
   const triggerDoorOpen = useGameStore((s) => s.triggerDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
+  const openComicBook = useGameStore((s) => s.openComicBook);
 
   if (!activeTarget || touchControlsEnabled) return null;
   if (
@@ -19,6 +20,8 @@ export function InteractionPrompt() {
   const handleActivate = () => {
     if (activeTarget.type === 'door') {
       triggerDoorOpen();
+    } else if (activeTarget.id === 'floating-archives-book') {
+      openComicBook();
     } else if (activeTarget.type === 'photo') {
       openFrameInspection(activeTarget.id);
     }

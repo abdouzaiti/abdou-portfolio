@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { SceneManager } from './app/SceneManager';
 import { FrameInspectModal } from './components/FrameInspectModal';
+import { InkwellScrollComic } from './components/InkwellScrollComic';
 import { InteractionPrompt } from './components/InteractionPrompt';
 import { LoadingScreen } from './components/LoadingScreen';
 import { PauseMenu } from './components/PauseMenu';
@@ -20,6 +21,8 @@ import { useGameStore } from './stores/gameStore';
 
 export default function App() {
   const experienceState = useGameStore((s) => s.experienceState);
+  const isComicBookOpen = useGameStore((s) => s.isComicBookOpen);
+  const closeComicBook = useGameStore((s) => s.closeComicBook);
   const currentZone = useGameStore((s) => s.currentZone);
   const doorState = useGameStore((s) => s.doorState);
   const isMuted = useGameStore((s) => s.isMuted);
@@ -170,6 +173,26 @@ export default function App() {
       <MobileControls />
       <InteractionPrompt />
       <FrameInspectModal />
+
+      {/* Interactive Inkwell Folio / Comic Book Modal Overlay */}
+      {isComicBookOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111215]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Abderrahmane's Archival Folio"
+        >
+          <InkwellScrollComic
+            name="Abderrahmane"
+            onClose={closeComicBook}
+            cta={{
+              label: 'Return to Gallery',
+              onClick: closeComicBook,
+            }}
+          />
+        </div>
+      )}
+
       <PauseMenu />
       <LoadingScreen />
     </main>
