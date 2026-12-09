@@ -380,15 +380,17 @@ export function createDarkWalnutTextures(
 }
 
 /**
- * Crisp architectural microcement gallery wall finish (#F1F2F4).
+ * Honed architectural Calacatta ivory marble with organic smoky slate clouds,
+ * flowing charcoal-taupe mineral veins, and delicate champagne-gold accents.
+ * Designed as the bright architectural counterpart to the obsidian central monolith.
  */
 export function createPlasterWallTextures(
   repeatX = 4,
-  repeatY = 2,
-  anisotropy = 4,
+  repeatY = 1.5,
+  anisotropy = 8,
 ): PBRTextureSet {
-  const size = 256;
-  const rand = seededRandom(1337);
+  const size = 512;
+  const rand = seededRandom(2719);
 
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = size;
@@ -400,49 +402,222 @@ export function createPlasterWallTextures(
   roughCanvas.height = size;
   const rCtx = roughCanvas.getContext('2d')!;
 
-  // Gallery architectural alabaster (#F1F2F4)
-  aCtx.fillStyle = '#F1F2F4';
+  // Warm honed Calacatta alabaster-ivory stone base (#E9E5DD)
+  aCtx.fillStyle = '#E9E5DD';
   aCtx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = 'rgb(218, 218, 218)';
+  rCtx.fillStyle = 'rgb(112, 112, 112)'; // Honed low-sheen marble
   rCtx.fillRect(0, 0, size, size);
 
-  // Subtle mineral trowel movement
-  for (let i = 0; i < 90; i++) {
+  // Soft misty mineral clouds across the stone
+  for (let i = 0; i < 130; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 12 + rand() * 30;
-    const bright = rand() > 0.5;
-    aCtx.fillStyle = bright
-      ? `rgba(250, 251, 253, ${0.06 + rand() * 0.08})`
-      : `rgba(222, 225, 230, ${0.06 + rand() * 0.08})`;
+    const rx = 22 + rand() * 58;
+    const ry = 14 + rand() * 42;
+    const light = rand() > 0.45;
+    aCtx.fillStyle = light
+      ? `rgba(248, 246, 242, ${0.14 + rand() * 0.16})`
+      : `rgba(212, 206, 196, ${0.12 + rand() * 0.16})`;
+    aCtx.beginPath();
+    aCtx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+    aCtx.fill();
+
+    const rv = light ? 96 : 124;
+    rCtx.fillStyle = `rgba(${rv}, ${rv}, ${rv}, 0.2)`;
+    rCtx.beginPath();
+    rCtx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    rCtx.fill();
+  }
+
+  // Broad translucent smoky-taupe marble sweeps (wrapping cleanly via 3x3 offset)
+  const drawWrappedVein = (
+    points: Array<[number, number]>,
+    strokeStyle: string,
+    lineWidth: number,
+    roughStyle: string,
+    roughWidth: number,
+  ) => {
+    for (let ox = -size; ox <= size; ox += size) {
+      for (let oy = -size; oy <= size; oy += size) {
+        aCtx.strokeStyle = strokeStyle;
+        aCtx.lineWidth = lineWidth;
+        aCtx.lineCap = 'round';
+        aCtx.lineJoin = 'round';
+        aCtx.beginPath();
+        points.forEach(([px, py], idx) => {
+          if (idx === 0) aCtx.moveTo(px + ox, py + oy);
+          else aCtx.lineTo(px + ox, py + oy);
+        });
+        aCtx.stroke();
+
+        rCtx.strokeStyle = roughStyle;
+        rCtx.lineWidth = roughWidth;
+        rCtx.beginPath();
+        points.forEach(([px, py], idx) => {
+          if (idx === 0) rCtx.moveTo(px + ox, py + oy);
+          else rCtx.lineTo(px + ox, py + oy);
+        });
+        rCtx.stroke();
+      }
+    }
+  };
+
+  for (let v = 0; v < 16; v++) {
+    let x = rand() * size;
+    let y = rand() * size;
+    const pts: Array<[number, number]> = [[x, y]];
+    let angle = (rand() - 0.5) * 1.1 + (v % 2 === 0 ? 0.58 : -0.58);
+    for (let s = 0; s < 14; s++) {
+      angle += (rand() - 0.5) * 0.6;
+      x += Math.cos(angle) * 36;
+      y += Math.sin(angle) * 36;
+      pts.push([x, y]);
+    }
+
+    const isGold = v % 4 === 0;
+    const isDarkCharcoal = v % 3 === 1;
+
+    // Soft smoky halo behind major veins
+    drawWrappedVein(
+      pts,
+      isGold
+        ? 'rgba(196, 174, 138, 0.08)'
+        : 'rgba(154, 148, 140, 0.09)',
+      6 + rand() * 8,
+      'rgba(96, 96, 96, 0.35)',
+      5,
+    );
+
+    // Crisp mineral vein core
+    drawWrappedVein(
+      pts,
+      isGold
+        ? `rgba(198, 174, 134, ${0.24 + rand() * 0.2})`
+        : isDarkCharcoal
+          ? `rgba(104, 102, 100, ${0.18 + rand() * 0.16})`
+          : `rgba(148, 143, 136, ${0.16 + rand() * 0.16})`,
+      isGold ? 1.0 + rand() * 1.1 : 0.8 + rand() * 1.5,
+      'rgb(68, 68, 68)',
+      1.6,
+    );
+  }
+
+  // Subtle architectural stone slab hairline border
+  aCtx.strokeStyle = 'rgba(182, 176, 166, 0.45)';
+  aCtx.lineWidth = 2;
+  aCtx.strokeRect(1, 1, size - 2, size - 2);
+
+  const aData = aCtx.getImageData(0, 0, size, size).data;
+  const heights = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const isSeamY = y < 2 || y > size - 2;
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const isSeamX = x < 2 || x > size - 2;
+      const lum = (aData[i * 4] + aData[i * 4 + 1] + aData[i * 4 + 2]) / (3 * 255);
+      heights[i] = isSeamX || isSeamY ? 0.2 : 0.65 + lum * 0.25;
+    }
+  }
+
+  const normalCanvas = heightBufferToNormalCanvas(heights, size, 0.95);
+
+  return {
+    map: configureTexture(albedoCanvas, repeatX, repeatY, true, anisotropy),
+    normalMap: configureTexture(normalCanvas, repeatX, repeatY, false, anisotropy),
+    roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false, anisotropy),
+  };
+}
+
+/**
+ * Dramatic honed Belgian obsidian marble with flowing champagne-gold and warm-ivory
+ * mineral veins for the central exhibition monolith.
+ */
+export function createDarkMarbleMonolithTextures(
+  repeatX = 2,
+  repeatY = 1,
+  anisotropy = 8,
+): PBRTextureSet {
+  const size = 512;
+  const rand = seededRandom(4209);
+
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = size;
+  albedoCanvas.height = size;
+  const aCtx = albedoCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  // Rich obsidian charcoal marble base (#1A1D24)
+  aCtx.fillStyle = '#1A1D24';
+  aCtx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = 'rgb(84, 84, 84)'; // Honed low-sheen marble
+  rCtx.fillRect(0, 0, size, size);
+
+  // Subtle smoky slate mineral clouds
+  for (let i = 0; i < 120; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 16 + rand() * 48;
+    aCtx.fillStyle =
+      rand() > 0.5
+        ? `rgba(38, 43, 52, ${0.14 + rand() * 0.16})`
+        : `rgba(14, 16, 20, ${0.16 + rand() * 0.18})`;
     aCtx.beginPath();
     aCtx.arc(x, y, r, 0, Math.PI * 2);
     aCtx.fill();
   }
 
-  const heights = new Float32Array(size * size);
-  const aImg = aCtx.getImageData(0, 0, size, size);
-  const rImg = rCtx.getImageData(0, 0, size, size);
+  // Flowing Nero Marquina marble veins (warm ivory & brushed champagne gold)
+  for (let v = 0; v < 18; v++) {
+    let x = rand() * size;
+    let y = rand() * size;
+    const isGold = v % 3 === 0;
+    aCtx.strokeStyle = isGold
+      ? `rgba(214, 199, 178, ${0.22 + rand() * 0.25})`
+      : `rgba(232, 230, 224, ${0.12 + rand() * 0.16})`;
+    aCtx.lineWidth = isGold ? 1.1 + rand() * 1.4 : 0.7 + rand() * 1.8;
 
-  for (let i = 0; i < size * size; i++) {
-    const grain = (rand() - 0.5) * 5;
-    aImg.data[i * 4] = Math.min(255, Math.max(0, aImg.data[i * 4] + grain));
-    aImg.data[i * 4 + 1] = Math.min(255, Math.max(0, aImg.data[i * 4 + 1] + grain));
-    aImg.data[i * 4 + 2] = Math.min(255, Math.max(0, aImg.data[i * 4 + 2] + grain));
+    rCtx.strokeStyle = 'rgb(52, 52, 52)';
+    rCtx.lineWidth = 1.5;
 
-    const rVal = Math.min(255, Math.max(185, 216 + grain * 2));
-    rImg.data[i * 4] = rVal;
-    rImg.data[i * 4 + 1] = rVal;
-    rImg.data[i * 4 + 2] = rVal;
-
-    heights[i] = 0.5 + (grain / 12) * 0.5;
+    aCtx.beginPath();
+    rCtx.beginPath();
+    aCtx.moveTo(x, y);
+    rCtx.moveTo(x, y);
+    let angle = (rand() - 0.5) * 1.2 + (v % 2 === 0 ? 0.55 : -0.55);
+    for (let s = 0; s < 14; s++) {
+      angle += (rand() - 0.5) * 0.55;
+      x += Math.cos(angle) * 34;
+      y += Math.sin(angle) * 34;
+      aCtx.lineTo(x, y);
+      rCtx.lineTo(x, y);
+    }
+    aCtx.stroke();
+    rCtx.stroke();
   }
 
-  aCtx.putImageData(aImg, 0, 0);
-  rCtx.putImageData(rImg, 0, 0);
+  // Crisp subtle stone slab bevel border
+  aCtx.strokeStyle = 'rgba(10, 12, 15, 0.75)';
+  aCtx.lineWidth = 3;
+  aCtx.strokeRect(1.5, 1.5, size - 3, size - 3);
 
-  const normalCanvas = heightBufferToNormalCanvas(heights, size, 0.7);
+  const aData = aCtx.getImageData(0, 0, size, size).data;
+  const heights = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const isSeamY = y < 3 || y > size - 3;
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const isSeamX = x < 3 || x > size - 3;
+      const lum = aData[i * 4] / 255;
+      heights[i] = isSeamX || isSeamY ? 0.15 : 0.65 + lum * 0.25;
+    }
+  }
+  const normalCanvas = heightBufferToNormalCanvas(heights, size, 1.1);
 
   return {
     map: configureTexture(albedoCanvas, repeatX, repeatY, true, anisotropy),

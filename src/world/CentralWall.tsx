@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { CENTRAL_WALL_DIMS, PALETTE } from '../app/GameState';
 import {
-  createPlasterWallTextures,
+  createDarkMarbleMonolithTextures,
   disposePBRTextureSet,
 } from '../utils/proceduralTextures';
 
@@ -11,30 +11,30 @@ export function CentralWall() {
   const { gl } = useThree();
   const maxAniso = Math.min(gl.capabilities.getMaxAnisotropy(), 8);
 
-  const plaster = useMemo(
-    () => createPlasterWallTextures(3, 1.5, maxAniso),
+  const marble = useMemo(
+    () => createDarkMarbleMonolithTextures(2.5, 1, maxAniso),
     [maxAniso],
   );
 
   useEffect(() => {
     return () => {
-      disposePBRTextureSet(plaster);
+      disposePBRTextureSet(marble);
     };
-  }, [plaster]);
+  }, [marble]);
 
   const { length, width, height, center } = CENTRAL_WALL_DIMS;
 
   return (
     <RigidBody type="fixed" colliders={false} position={center}>
-      {/* Sleek floating exhibition monolith body (raised slightly above recessed shadow plinth) */}
+      {/* Honed Belgian obsidian marble exhibition monolith body */}
       <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
         <boxGeometry args={[length, height - 0.06, width]} />
         <meshStandardMaterial
-          map={plaster.map}
-          normalMap={plaster.normalMap}
-          roughnessMap={plaster.roughnessMap}
-          roughness={0.88}
-          metalness={0}
+          map={marble.map}
+          normalMap={marble.normalMap}
+          roughnessMap={marble.roughnessMap}
+          roughness={0.52}
+          metalness={0.08}
         />
       </mesh>
 
@@ -48,9 +48,29 @@ export function CentralWall() {
         />
       </mesh>
 
+      {/* Slim brushed champagne-gold lower reveal inlay */}
+      <mesh position={[0, -height / 2 + 0.068, 0]}>
+        <boxGeometry args={[length + 0.01, 0.014, width + 0.01]} />
+        <meshStandardMaterial
+          color={PALETTE.champagne}
+          metalness={0.86}
+          roughness={0.26}
+        />
+      </mesh>
+
+      {/* Slim brushed champagne-gold upper reveal inlay */}
+      <mesh position={[0, height / 2 - 0.005, 0]}>
+        <boxGeometry args={[length + 0.012, 0.014, width + 0.012]} />
+        <meshStandardMaterial
+          color={PALETTE.champagne}
+          metalness={0.86}
+          roughness={0.26}
+        />
+      </mesh>
+
       {/* Slim architectural brushed-dark metal top reveal cap */}
       <mesh position={[0, height / 2 + 0.01, 0]}>
-        <boxGeometry args={[length + 0.015, 0.02, width + 0.015]} />
+        <boxGeometry args={[length + 0.02, 0.02, width + 0.02]} />
         <meshStandardMaterial
           color="#23262C"
           roughness={0.3}

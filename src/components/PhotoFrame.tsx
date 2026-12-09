@@ -165,7 +165,11 @@ function ImageCanvas({
         const imgAspect = imgW / imgH;
         const frameAspect = canvasW / canvasH;
 
-        if (imgAspect > frameAspect) {
+        if (Math.abs(imgAspect - frameAspect) <= 0.22) {
+          // Display full screenshot edge-to-edge without cropping navbars/footers
+          tex.repeat.set(1, 1);
+          tex.offset.set(0, 0);
+        } else if (imgAspect > frameAspect) {
           const keep = frameAspect / imgAspect;
           tex.repeat.set(keep, 1);
           tex.offset.set((1 - keep) / 2, 0);
@@ -248,12 +252,13 @@ function SingleModernFrame({
     }
   };
 
+  const isPortrait = placement.location === 'hallway' || height > width;
   const standoffDepth = 0.018;
-  const railWidth = 0.042;
+  const railWidth = isPortrait ? 0.042 : 0.036;
   const railDepth = 0.056;
-  const stepWidth = 0.016;
-  const filletWidth = 0.008;
-  const matPadding = placement.videoSrc ? 0.055 : 0.095;
+  const stepWidth = isPortrait ? 0.016 : 0.012;
+  const filletWidth = isPortrait ? 0.008 : 0.006;
+  const matPaddingY = placement.videoSrc ? 0.055 : isPortrait ? 0.095 : 0.024;
 
   const innerW = width - railWidth * 2;
   const innerH = height - railWidth * 2;
@@ -261,8 +266,10 @@ function SingleModernFrame({
   const matW = innerW - stepWidth * 2;
   const matH = innerH - stepWidth * 2;
 
-  const canvasW = Math.max(0.28, matW - matPadding * 2);
-  const canvasH = Math.max(0.28, matH - matPadding * 2);
+  const canvasH = Math.max(0.28, matH - matPaddingY * 2);
+  const canvasW = isPortrait
+    ? Math.max(0.28, matW - matPaddingY * 2)
+    : Math.min(matW - 0.02, canvasH * (16 / 9));
 
   const lightBarWidth = Math.min(width * 0.56, 1.45);
   const lightBarZ = standoffDepth + railDepth + 0.105;
