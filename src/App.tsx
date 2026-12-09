@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Compass,
   Hand,
   Pause,
   Volume2,
@@ -14,7 +13,6 @@ import { InkwellScrollComic } from './components/InkwellScrollComic';
 import { InteractionPrompt } from './components/InteractionPrompt';
 import { LoadingScreen } from './components/LoadingScreen';
 import { PauseMenu } from './components/PauseMenu';
-import { requestGyroscopePermission } from './controls/GyroscopeControls';
 import { HandLeadingControls } from './controls/HandLeadingControls';
 import { MobileControls } from './controls/MobileControls';
 import { useGameStore } from './stores/gameStore';
@@ -28,8 +26,6 @@ export default function App() {
   const isMuted = useGameStore((s) => s.isMuted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const togglePause = useGameStore((s) => s.togglePause);
-  const gyroEnabled = useGameStore((s) => s.gyroEnabled);
-  const setGyroEnabled = useGameStore((s) => s.setGyroEnabled);
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
@@ -43,14 +39,6 @@ export default function App() {
         ? 'Entrance Threshold'
         : 'Entrance Hallway'
       : 'Main Gallery';
-
-  const handleToggleGyro = async () => {
-    if (gyroEnabled) {
-      setGyroEnabled(false);
-    } else {
-      await requestGyroscopePermission();
-    }
-  };
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#111215]">
@@ -132,14 +120,7 @@ export default function App() {
                     <Hand className="w-3.5 h-3.5 text-[#D6C7B2]" />
                     <span>{handLeadingEnabled ? 'Hand On' : 'Hand Lead'}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleToggleGyro}
-                    className="inline-flex items-center gap-1.5 text-[#F4F5F7] hover:text-[#EFE7DA] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Compass className="w-3.5 h-3.5 text-[#D6C7B2]" />
-                    <span>{gyroEnabled ? 'Gyro On' : 'Gyro'}</span>
-                  </button>
+
                   <button
                     type="button"
                     onClick={toggleMute}

@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { Compass, Hand } from 'lucide-react';
+import { Hand } from 'lucide-react';
 import { canPlayerMoveInState } from '../app/GameState';
 import { useGameStore } from '../stores/gameStore';
-import { requestGyroscopePermission } from './GyroscopeControls';
 import { playerInputState } from './KeyboardControls';
 
 const JOYSTICK_RADIUS = 45;
@@ -14,8 +13,6 @@ export function MobileControls() {
   const triggerDoorOpen = useGameStore((s) => s.triggerDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
   const openComicBook = useGameStore((s) => s.openComicBook);
-  const gyroEnabled = useGameStore((s) => s.gyroEnabled);
-  const setGyroEnabled = useGameStore((s) => s.setGyroEnabled);
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
 
@@ -72,14 +69,6 @@ export function MobileControls() {
     setIsRunning(false);
   };
 
-  const handleToggleGyro = async () => {
-    if (gyroEnabled) {
-      setGyroEnabled(false);
-    } else {
-      await requestGyroscopePermission();
-    }
-  };
-
   const handleInteract = () => {
     if (activeTarget?.type === 'door') {
       triggerDoorOpen();
@@ -127,7 +116,7 @@ export function MobileControls() {
         )}
       </div>
 
-      {/* Right Action Cluster & Controls: Interact, Hand Lead & Gyroscope Toggles */}
+      {/* Right Action Cluster & Controls: Interact & Hand Lead */}
       <div className="fixed bottom-16 right-5 sm:right-8 z-30 pointer-events-auto flex flex-col items-end gap-2.5">
         {activeTarget && (
           <button
@@ -167,25 +156,6 @@ export function MobileControls() {
           <Hand className="w-4 h-4" />
           <span className="whitespace-nowrap">
             {handLeadingEnabled ? 'Hand Lead On' : 'Hand Lead'}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleToggleGyro();
-          }}
-          aria-pressed={gyroEnabled}
-          className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border shadow-lg transition-colors cursor-pointer ${
-            gyroEnabled
-              ? 'bg-[#22252C] border-[#EFE7DA] text-[#EFE7DA]'
-              : 'bg-[#14161B]/88 border-[#2A2E37] text-[#B8BEC8]'
-          }`}
-        >
-          <Compass className="w-4 h-4" />
-          <span className="whitespace-nowrap">
-            {gyroEnabled ? 'Gyro On' : 'Gyro Off'}
           </span>
         </button>
       </div>
