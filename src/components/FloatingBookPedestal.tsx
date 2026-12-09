@@ -58,13 +58,13 @@ function createBookPagesTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = '#4E5360';
   ctx.font = '400 16px "Plus Jakarta Sans", sans-serif';
   const lines = [
-    'A curated retrospective of digital craftsmanship,',
-    'modern software engineering, and interactive 3D',
-    'architectures built with precision and intent.',
+    'Welcome to my humble digital museum.',
+    'Here, I showcase my work, creative projects,',
+    'and digital solutions.',
     '',
-    'Every cadre in this gallery represents a living,',
-    'production platform designed for high performance,',
-    'tactile ergonomics, and distinctive aesthetics.',
+    'From websites to mobile apps and desktop',
+    'applications, I turn problems into functional',
+    'digital experiences.',
     '',
     'Explore each installation to inspect architecture,',
     'preview screenshots, or visit live deployments.',

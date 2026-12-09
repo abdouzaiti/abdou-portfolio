@@ -30,12 +30,12 @@ const SERIF = '"IM Fell English", "Iowan Old Style", Georgia, serif';
 const TYPE = '"Special Elite", "Courier New", Courier, monospace';
 
 const DEFAULT_CAPTIONS = [
-  'Chapter I. Every project starts the same way: an empty canvas and a quiet room.',
-  'Walking through lines of code, turning abstract thoughts into living interfaces.',
-  'Then the concept takes shape, usually when inspiration strikes from the unexpected.',
+  'Welcome to my humble digital museum.',
+  'Here, I showcase my work, creative projects, and digital solutions.',
+  'From websites to mobile apps and desktop applications...',
   "I'm Abdou. Software engineer and creator crafting immersive digital architectures.",
   'Step by step, the work comes together. Engineered with discipline late into the night.',
-  'Until one vivid spark of an idea expands into an entire virtual museum.',
+  'I turn problems into functional digital experiences.',
 ];
 
 /* Image sizes matching the real comic artwork */
