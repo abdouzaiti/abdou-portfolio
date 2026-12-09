@@ -29,8 +29,6 @@ export function MobileControls() {
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Only handle touch on the left half of the screen for movement joystick
-    if (e.clientX > window.innerWidth * 0.5) return;
     if (activePointerId.current !== null) return;
 
     activePointerId.current = e.pointerId;
@@ -94,9 +92,9 @@ export function MobileControls() {
 
   return (
     <>
-      {/* Left-half touch area for floating movement joystick, leaving right-half free for camera look drag */}
+      {/* Bottom-left quarter touch area for floating movement joystick, leaving upper and right areas free for camera look drag */}
       <div
-        className="fixed top-0 bottom-0 left-0 w-1/2 z-30 pointer-events-auto touch-none"
+        className="fixed bottom-0 left-0 w-1/2 h-1/2 z-30 pointer-events-auto touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
