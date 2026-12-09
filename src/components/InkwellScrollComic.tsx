@@ -23,11 +23,11 @@ export type InkwellScrollComicProps = {
 const PAPER = '#111215';
 const INK = '#F4F5F7';
 const OCHRE = '#D6C7B2';
-const RED = '#8B1E1E';
+const RED = '#111215';
 const CREAM = '#1A1D24';
 
-const SERIF = '"Cormorant Garamond", Georgia, serif';
-const TYPE = '"Plus Jakarta Sans", sans-serif';
+const SERIF = '"IM Fell English", "Iowan Old Style", Georgia, serif';
+const TYPE = '"Special Elite", "Courier New", Courier, monospace';
 
 const DEFAULT_CAPTIONS = [
   'Chapter I. Every project starts the same way: an empty canvas and a quiet room.',
@@ -38,10 +38,10 @@ const DEFAULT_CAPTIONS = [
   'Until one vivid spark of an idea expands into an entire virtual museum.',
 ];
 
-/* Image sizes matching Abdou's portraits */
-const WALK = { w: 1872, h: 2808, fx: 0.5, fy: 0.38 };
-const FACE = { w: 1080, h: 2030, fx: 0.5, fy: 0.35 };
-const STEPS = { w: 2730, h: 3407, fx: 0.5, fy: 0.36 };
+/* Image sizes matching the real comic artwork */
+const WALK = { w: 1536, h: 1024, fx: 0.52, fy: 0.72 };
+const FACE = { w: 1199, h: 1300, fx: 0.5, fy: 0.38 };
+const STEPS = { w: 1536, h: 1024, fx: 0.5, fy: 0.62 };
 
 // #region timeline
 export const iscClamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -99,6 +99,7 @@ export function iscCover(
 // #endregion
 
 const ISC_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap');
 .isc-root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--isc-type); user-select: none; }
 .isc-root *, .isc-root *::before, .isc-root *::after { box-sizing: border-box; }
 .isc-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
@@ -126,7 +127,6 @@ const ISC_CSS = `
 @keyframes isc-blink { 50% { opacity: 0; } }
 .isc-title { position: absolute; left: 0; top: 0; z-index: 5; margin: 0; font-family: var(--isc-serif); font-style: italic; font-weight: 500; line-height: 0.92; letter-spacing: -0.01em; color: var(--isc-ochre); white-space: nowrap; text-shadow: 0 4px 18px rgba(0,0,0,0.8); }
 .isc-title-ch { display: inline-block; }
-.isc-moon-orb { position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(circle, #FFF4E3 20%, #D6C7B2 60%, rgba(214,199,178,0) 80%); box-shadow: 0 0 45px rgba(214,199,178,0.45); z-index: 3; pointer-events: none; }
 .isc-disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--isc-red); z-index: 40; pointer-events: none; }
 .isc-outro { position: absolute; left: 0; right: 0; z-index: 50; margin: 0; padding: 0 var(--isc-g); text-align: center; color: #F4F5F7; }
 .isc-outro-t { display: block; font-family: var(--isc-serif); font-style: italic; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; color: #FFF5E8; }
@@ -158,7 +158,6 @@ export function InkwellScrollComic({
   const typedRefs = React.useRef([] as (HTMLSpanElement | null)[]);
   const discRef = React.useRef(null as HTMLDivElement | null);
   const outroRef = React.useRef(null as HTMLParagraphElement | null);
-  const chRef = React.useRef(null as HTMLSpanElement | null);
   const hintRef = React.useRef(null as HTMLSpanElement | null);
 
   React.useEffect(() => {
@@ -192,8 +191,7 @@ export function InkwellScrollComic({
       cCam = q(C, '.isc-cam');
     const aImg = q(A, '.isc-img'),
       bImg = q(Bp, '.isc-img'),
-      cImg = q(C, '[data-isc-steps]'),
-      moon = q(C, '[data-isc-moon]');
+      cImg = q(C, '[data-isc-steps]');
     const title = q(A, '.isc-title');
     const titleChars = Array.from(
       title.querySelectorAll('.isc-title-ch'),
@@ -507,16 +505,6 @@ export function InkwellScrollComic({
         iscLerp(STEPS.fy, 0.45, aim),
       );
 
-      const rise = iscEaseOut(iscSpan(p, B.moonRise[0], B.moonRise[1]));
-      const moonSize = cc.w * 0.22;
-      moon.style.width = moonSize + 'px';
-      moon.style.height = moonSize + 'px';
-      place(
-        moon,
-        cc.w * 0.39,
-        cc.h * 0.05 + (1 - rise) * cc.h * 0.55,
-      );
-
       const bootK = iscEaseOut(iscSpan(p, B.bootIn[0], B.bootIn[1]));
       place(
         boot,
@@ -576,13 +564,6 @@ export function InkwellScrollComic({
         el.style.visibility = t > 0 ? 'visible' : 'hidden';
       });
 
-      if (chRef.current) {
-        const ch = p < B.aOut[1] ? 'I' : p < B.cIn[0] ? 'II' : 'III';
-        if (chRef.current.dataset.ch !== ch) {
-          chRef.current.dataset.ch = ch;
-          chRef.current.textContent = 'Act ' + ch + ' / III';
-        }
-      }
       if (hintRef.current)
         hintRef.current.style.opacity = String(
           0.8 * iscSpan(intro, 0.8, 1) * (1 - iscSpan(p, 0.01, 0.05)),
@@ -656,8 +637,8 @@ export function InkwellScrollComic({
                 <div className="isc-cam">
                   <img
                     className="isc-img"
-                    src="/ab1.png"
-                    alt="Abdou portrait genesis"
+                    src="/comic-walk.png"
+                    alt="Codeur solitaire sur les terres désolées"
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
                 </div>
@@ -681,8 +662,8 @@ export function InkwellScrollComic({
               >
                 <img
                   className="isc-img"
-                  src="/ab2.png"
-                  alt="Detail inset"
+                  src="/comic-hand.png"
+                  alt="Detail inset hero medallion"
                   style={{ maxWidth: 'none', left: 0, top: 0 }}
                 />
               </div>
@@ -702,8 +683,8 @@ export function InkwellScrollComic({
                 <div className="isc-cam">
                   <img
                     className="isc-img"
-                    src="/ab2.png"
-                    alt="Abdou craft and design"
+                    src="/comic-face.png"
+                    alt="Portrait manga du héros au médaillon de loup"
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
                 </div>
@@ -722,16 +703,11 @@ export function InkwellScrollComic({
             >
               <div className="isc-frame">
                 <div className="isc-cam">
-                  <div
-                    className="isc-moon-orb"
-                    data-isc-moon=""
-                    style={{ position: 'absolute' }}
-                  />
                   <img
                     className="isc-img"
                     data-isc-steps=""
-                    src="/ab3.png"
-                    alt="Gallery installation culmination"
+                    src="/comic-steps.png"
+                    alt="Ascension vers le monolithe rouge"
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
                 </div>
@@ -743,8 +719,8 @@ export function InkwellScrollComic({
               >
                 <img
                   className="isc-img"
-                  src="/ab1.png"
-                  alt="Detail inset step"
+                  src="/comic-ruins.png"
+                  alt="Ascension héroïque dans les ruines"
                   style={{ maxWidth: 'none', left: 0, top: 0 }}
                 />
               </div>
@@ -770,13 +746,6 @@ export function InkwellScrollComic({
 
             <nav className="isc-nav" aria-label="Main">
               <span className="isc-brand">Abdou's Folio</span>
-              <span
-                ref={chRef}
-                className="isc-ch"
-                style={{ color: 'var(--isc-ochre)' }}
-              >
-                Act I / III
-              </span>
               <div className="isc-cta-group">
                 {cta && (
                   <button
@@ -788,16 +757,6 @@ export function InkwellScrollComic({
                     }}
                   >
                     {cta.label}
-                  </button>
-                )}
-                {onClose && (
-                  <button
-                    type="button"
-                    className="isc-close-btn"
-                    onClick={onClose}
-                    aria-label="Close comic book"
-                  >
-                    <X className="w-4 h-4 text-[#D6C7B2]" />
                   </button>
                 )}
               </div>

@@ -117,10 +117,10 @@ function createBookPagesTexture(maxAniso: number): THREE.CanvasTexture {
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = true;
 
-  // Asynchronously paint Abdou's photo onto the open right page
+  // Asynchronously paint real artwork portrait onto the open right page
   const portraitImg = new Image();
   portraitImg.crossOrigin = 'anonymous';
-  portraitImg.src = '/ab1.png';
+  portraitImg.src = '/comic-face.png';
   portraitImg.onload = () => {
     ctx.save();
     ctx.beginPath();
