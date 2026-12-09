@@ -656,6 +656,8 @@ function GirlfriendFallbackSilhouette() {
   );
 }
 
+import { playerWorldPos } from '../camera/ThirdPersonCamera';
+
 class ModelErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
   { hasError: boolean }
@@ -671,13 +673,39 @@ class ModelErrorBoundary extends Component<
 }
 
 export function GirlfriendCharacter(props: GirlfriendCharacterProps) {
+  const museumModelRef = useRef<THREE.Group>(null);
+  const gardenModelRef = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    const isGarden = playerWorldPos.z < -20.175;
+    if (museumModelRef.current) {
+      museumModelRef.current.visible = !isGarden;
+    }
+    if (gardenModelRef.current) {
+      gardenModelRef.current.visible = isGarden;
+    }
+  });
+
   return (
-    <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
-      <Suspense fallback={<GirlfriendFallbackSilhouette />}>
-        <GirlfriendGLBModel {...props} />
-      </Suspense>
-    </ModelErrorBoundary>
+    <group>
+      <group ref={museumModelRef}>
+        <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
+          <Suspense fallback={<GirlfriendFallbackSilhouette />}>
+            <GirlfriendGLBModel {...props} modelUrl="/models/her.glb" />
+          </Suspense>
+        </ModelErrorBoundary>
+      </group>
+      <group ref={gardenModelRef} visible={false}>
+        <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
+          <Suspense fallback={<GirlfriendFallbackSilhouette />}>
+            <GirlfriendGLBModel {...props} modelUrl="/models/hergarden.glb" />
+          </Suspense>
+        </ModelErrorBoundary>
+      </group>
+    </group>
   );
 }
 
 useGLTF.preload('/models/her.glb');
+useGLTF.preload('/models/hergarden.glb');
+
