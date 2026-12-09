@@ -6,7 +6,11 @@ import {
   RapierRigidBody,
   RigidBody,
 } from '@react-three/rapier';
-import { canPlayerMoveInState, HALLWAY_DIMS } from '../app/GameState';
+import {
+  canPlayerMoveInState,
+  GARDEN_DIMS,
+  HALLWAY_DIMS,
+} from '../app/GameState';
 import {
   cameraOrbitState,
   playerWorldPos,
@@ -20,6 +24,7 @@ const _moveDir = new THREE.Vector3();
 const _forwardVec = new THREE.Vector3();
 const _rightVec = new THREE.Vector3();
 const _doorPos = new THREE.Vector3(0, 0, 0);
+const _gardenDoorPos = new THREE.Vector3(...GARDEN_DIMS.doorPosition);
 
 export function CharacterController() {
   const bodyRef = useRef<RapierRigidBody>(null);
@@ -82,14 +87,38 @@ export function CharacterController() {
       store.setActiveTarget(null);
     }
 
+    // Proximity check for the closed Algerian Garden cedar double door
+    const distToGardenDoor = Math.hypot(
+      t.x - _gardenDoorPos.x,
+      t.z - _gardenDoorPos.z,
+    );
+    const isNearGardenDoor =
+      store.gardenDoorState === 'closed' &&
+      store.currentZone === 'museum' &&
+      distToGardenDoor < 2.75;
+
+    if (isNearGardenDoor) {
+      if (store.activeTarget?.id !== 'garden-double-door') {
+        store.setActiveTarget({
+          id: 'garden-double-door',
+          type: 'garden-door',
+          label: 'Press E to open Garden Door',
+          distance: distToGardenDoor,
+        });
+      }
+    } else if (store.activeTarget?.id === 'garden-double-door') {
+      store.setActiveTarget(null);
+    }
+
     // Proximity check for gallery exhibition frames (both museum and hallway)
     const canCheckFrames =
-      (store.currentZone === 'museum' &&
+      !isNearGardenDoor &&
+      ((store.currentZone === 'museum' &&
         (store.experienceState === 'exploring' ||
           store.experienceState === 'museum-intro')) ||
-      (store.currentZone === 'hallway' &&
-        store.experienceState === 'hallway' &&
-        store.activeTarget?.id !== 'entrance-double-door');
+        (store.currentZone === 'hallway' &&
+          store.experienceState === 'hallway' &&
+          store.activeTarget?.id !== 'entrance-double-door'));
 
     if (canCheckFrames) {
       let closestFrame: (typeof MUSEUM_FRAME_LAYOUT)[0] | null = null;

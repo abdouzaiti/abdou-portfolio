@@ -11,6 +11,7 @@ export function MobileControls() {
   const experienceState = useGameStore((s) => s.experienceState);
   const activeTarget = useGameStore((s) => s.activeTarget);
   const triggerDoorOpen = useGameStore((s) => s.triggerDoorOpen);
+  const triggerGardenDoorOpen = useGameStore((s) => s.triggerGardenDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
   const openComicBook = useGameStore((s) => s.openComicBook);
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
@@ -72,6 +73,8 @@ export function MobileControls() {
   const handleInteract = () => {
     if (activeTarget?.type === 'door') {
       triggerDoorOpen();
+    } else if (activeTarget?.type === 'garden-door') {
+      triggerGardenDoorOpen();
     } else if (activeTarget?.id === 'floating-archives-book') {
       openComicBook();
     } else if (activeTarget?.type === 'photo') {
@@ -131,11 +134,13 @@ export function MobileControls() {
             <span className="text-sm font-semibold whitespace-nowrap">
               {activeTarget.type === 'door'
                 ? 'Open Door'
-                : activeTarget.id === 'floating-archives-book'
-                  ? 'Open Portfolio'
-                  : activeTarget.type === 'photo'
-                    ? 'View Project'
-                    : activeTarget.label}
+                : activeTarget.type === 'garden-door'
+                  ? 'Open Garden'
+                  : activeTarget.id === 'floating-archives-book'
+                    ? 'Open Portfolio'
+                    : activeTarget.type === 'photo'
+                      ? 'View Project'
+                      : activeTarget.label}
             </span>
           </button>
         )}

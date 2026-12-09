@@ -1,3 +1,4 @@
+import { AlgerianGarden } from './AlgerianGarden';
 import { CentralWall } from './CentralWall';
 import { ExteriorWalls } from './ExteriorWalls';
 import { MuseumCeiling } from './MuseumCeiling';
@@ -12,6 +13,7 @@ export function MuseumRoom() {
       <ExteriorWalls />
       <CentralWall />
       <VintageDoubleDoor />
+      <AlgerianGarden />
     </group>
   );
 }

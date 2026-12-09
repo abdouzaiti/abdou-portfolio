@@ -11,6 +11,7 @@ interface GameStoreState {
   experienceState: ExperienceState;
   stateBeforePause: ExperienceState;
   doorState: DoorState;
+  gardenDoorState: DoorState;
   currentZone: 'hallway' | 'museum';
   activeTarget: InteractionTarget | null;
   inspectedFrameId: string | null;
@@ -52,6 +53,8 @@ interface GameStoreState {
   startExperience: () => void;
   triggerDoorOpen: () => void;
   completeDoorOpen: () => void;
+  triggerGardenDoorOpen: () => void;
+  completeGardenDoorOpen: () => void;
   markEnteredMuseum: () => void;
   isComicBookOpen: boolean;
   openComicBook: () => void;
@@ -74,6 +77,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   experienceState: 'loading',
   stateBeforePause: 'hallway',
   doorState: 'closed',
+  gardenDoorState: 'closed',
   currentZone: 'hallway',
   activeTarget: null,
   inspectedFrameId: null,
@@ -151,6 +155,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       doorState: 'open',
       experienceState: 'museum-intro',
+    });
+  },
+
+  triggerGardenDoorOpen: () => {
+    const { gardenDoorState } = get();
+    if (gardenDoorState !== 'closed') return;
+    set({
+      gardenDoorState: 'opening',
+      activeTarget: null,
+      audioUnlocked: true,
+    });
+  },
+
+  completeGardenDoorOpen: () => {
+    const { gardenDoorState } = get();
+    if (gardenDoorState === 'open') return;
+    set({
+      gardenDoorState: 'open',
     });
   },
 
@@ -255,6 +277,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       experienceState: 'hallway',
       stateBeforePause: 'hallway',
       doorState: 'closed',
+      gardenDoorState: 'closed',
       currentZone: 'hallway',
       activeTarget: null,
       inspectedFrameId: null,

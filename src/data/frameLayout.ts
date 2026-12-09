@@ -16,12 +16,12 @@ export interface FramePlacement {
 }
 
 export const MUSEUM_FRAME_LAYOUT: FramePlacement[] = [
-  // ==================== OUTER NORTH WALL (Z = -20, facing +Z) ====================
+  // ==================== OUTER NORTH WALL (Z = -20, facing +Z, flanking garden portal) ====================
   {
     id: 'north-1',
     location: 'outer-wall',
     wall: 'north',
-    position: [-4.2, 1.98, -20],
+    position: [-4.1, 1.98, -20],
     rotation: [0, 0, 0],
     width: 2.4,
     height: 1.35,
@@ -33,25 +33,10 @@ export const MUSEUM_FRAME_LAYOUT: FramePlacement[] = [
     appUrl: 'https://marin-alpha.vercel.app/',
   },
   {
-    id: 'north-2',
-    location: 'outer-wall',
-    wall: 'north',
-    position: [0, 1.98, -20],
-    rotation: [0, 0, 0],
-    width: 2.4,
-    height: 1.35,
-    imageSrc: '/screenshots/mo3adali.png',
-    title: 'Mo3adali',
-    subtitle: 'Academic GPA & Average Calculator',
-    description:
-      'Intuitive academic calculator engineered for university and secondary students to compute weighted averages, module credits, and honors tracking.',
-    appUrl: 'https://mo3adali.vercel.app/',
-  },
-  {
     id: 'north-3',
     location: 'outer-wall',
     wall: 'north',
-    position: [4.2, 1.98, -20],
+    position: [4.1, 1.98, -20],
     rotation: [0, 0, 0],
     width: 2.4,
     height: 1.35,
@@ -97,10 +82,25 @@ export const MUSEUM_FRAME_LAYOUT: FramePlacement[] = [
 
   // ==================== OUTER WEST WALL (X = -7, facing +X) ====================
   {
+    id: 'north-2',
+    location: 'outer-wall',
+    wall: 'west',
+    position: [-7, 1.98, -2.4],
+    rotation: [0, Math.PI / 2, 0],
+    width: 2.4,
+    height: 1.35,
+    imageSrc: '/screenshots/mo3adali.png',
+    title: 'Mo3adali',
+    subtitle: 'Academic GPA & Average Calculator',
+    description:
+      'Intuitive academic calculator engineered for university and secondary students to compute weighted averages, module credits, and honors tracking.',
+    appUrl: 'https://mo3adali.vercel.app/',
+  },
+  {
     id: 'west-1',
     location: 'outer-wall',
     wall: 'west',
-    position: [-7, 1.98, -4.2],
+    position: [-7, 1.98, -6.0],
     rotation: [0, Math.PI / 2, 0],
     width: 2.4,
     height: 1.35,

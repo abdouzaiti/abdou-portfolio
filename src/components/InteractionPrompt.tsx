@@ -5,6 +5,7 @@ export function InteractionPrompt() {
   const experienceState = useGameStore((s) => s.experienceState);
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
   const triggerDoorOpen = useGameStore((s) => s.triggerDoorOpen);
+  const triggerGardenDoorOpen = useGameStore((s) => s.triggerGardenDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
   const openComicBook = useGameStore((s) => s.openComicBook);
 
@@ -20,6 +21,8 @@ export function InteractionPrompt() {
   const handleActivate = () => {
     if (activeTarget.type === 'door') {
       triggerDoorOpen();
+    } else if (activeTarget.type === 'garden-door') {
+      triggerGardenDoorOpen();
     } else if (activeTarget.id === 'floating-archives-book') {
       openComicBook();
     } else if (activeTarget.type === 'photo') {

@@ -626,6 +626,294 @@ export function createDarkMarbleMonolithTextures(
   };
 }
 
+/**
+ * Authentic Algerian Zellij glazed ceramic mosaic texture backed by the user's
+ * reference artwork (/assets/aistudio/image_32aed8ce.png) with seamless mirrored
+ * tiling and glossy ceramic normal/roughness maps.
+ */
+export function createAlgerianZellijTextures(
+  repeatX = 2.5,
+  repeatY = 1.5,
+  anisotropy = 8,
+): PBRTextureSet {
+  const w = 700;
+  const h = 438;
+
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = w;
+  albedoCanvas.height = h;
+  const aCtx = albedoCanvas.getContext('2d')!;
+
+  // Immediate crisp fallback mosaic while photo decodes
+  aCtx.fillStyle = '#F5F3EE';
+  aCtx.fillRect(0, 0, w, h);
+  const cell = 36;
+  const colors = ['#0D2B8A', '#0D5E41', '#E09F1F', '#B54719', '#191D24'];
+  for (let row = 0; row < Math.ceil(h / cell); row++) {
+    for (let col = 0; col < Math.ceil(w / cell); col++) {
+      aCtx.fillStyle = colors[(row + col * 2) % colors.length];
+      aCtx.beginPath();
+      aCtx.moveTo(col * cell + cell / 2, row * cell + 3);
+      aCtx.lineTo(col * cell + cell - 3, row * cell + cell / 2);
+      aCtx.lineTo(col * cell + cell / 2, row * cell + cell - 3);
+      aCtx.lineTo(col * cell + 3, row * cell + cell / 2);
+      aCtx.closePath();
+      aCtx.fill();
+    }
+  }
+
+  const map = new THREE.CanvasTexture(albedoCanvas);
+  map.wrapS = THREE.MirroredRepeatWrapping;
+  map.wrapT = THREE.MirroredRepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  map.needsUpdate = true;
+
+  // Load user's exact Algerian zellij mosaic photograph
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    aCtx.clearRect(0, 0, w, h);
+    aCtx.drawImage(img, 0, 0, w, h);
+    map.needsUpdate = true;
+  };
+  img.src = '/assets/aistudio/image_32aed8ce.png';
+
+  // Ceramic glaze roughness & tile-grout normal map (512x512)
+  const size = 512;
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+  rCtx.fillStyle = 'rgb(44, 44, 44)'; // Glossy glazed ceramic
+  rCtx.fillRect(0, 0, size, size);
+
+  const heights = new Float32Array(size * size);
+  const step = 32;
+  for (let y = 0; y < size; y++) {
+    const gy = y % step;
+    const onDiagGroutY = gy < 2 || gy > step - 2;
+    for (let x = 0; x < size; x++) {
+      const gx = x % step;
+      const onDiagGroutX = gx < 2 || gx > step - 2;
+      const onStar = Math.abs((gx - step / 2) + (gy - step / 2)) < 1.5 ||
+        Math.abs((gx - step / 2) - (gy - step / 2)) < 1.5;
+      const isGrout = onDiagGroutX || onDiagGroutY || onStar;
+      heights[y * size + x] = isGrout ? 0.25 : 0.9;
+      if (isGrout) {
+        rCtx.fillStyle = 'rgb(190, 190, 190)';
+        rCtx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  const normalCanvas = heightBufferToNormalCanvas(heights, size, 1.35);
+  const normalMap = configureTexture(normalCanvas, repeatX * 1.4, repeatY, false, anisotropy);
+  normalMap.wrapS = THREE.MirroredRepeatWrapping;
+  normalMap.wrapT = THREE.MirroredRepeatWrapping;
+
+  const roughnessMap = configureTexture(roughCanvas, repeatX * 1.4, repeatY, false, anisotropy);
+  roughnessMap.wrapS = THREE.MirroredRepeatWrapping;
+  roughnessMap.wrapT = THREE.MirroredRepeatWrapping;
+
+  return { map, normalMap, roughnessMap };
+}
+
+/**
+ * Carved Maghrebi cream gypsum stucco ('gebs') lattice & 8-pointed star
+ * arabesque relief for the upper Algerian courtyard walls and horseshoe arches.
+ */
+export function createCarvedStuccoTextures(
+  repeatX = 4,
+  repeatY = 2,
+  anisotropy = 8,
+): PBRTextureSet {
+  const size = 512;
+  const rand = seededRandom(6412);
+
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = size;
+  albedoCanvas.height = size;
+  const aCtx = albedoCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  // Warm cream carved plaster base (#EFE8DA)
+  aCtx.fillStyle = '#EFE8DA';
+  aCtx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = 'rgb(218, 218, 218)';
+  rCtx.fillRect(0, 0, size, size);
+
+  // Carved geometric lattice cells (4x4 interlocking Moroccan-Algerian star grid)
+  const cell = size / 4;
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const cx = col * cell + cell / 2;
+      const cy = row * cell + cell / 2;
+
+      // Recessed carved background shadow
+      aCtx.fillStyle = 'rgba(176, 164, 144, 0.34)';
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, cell * 0.42, 0, Math.PI * 2);
+      aCtx.fill();
+
+      // Interlocking 8-pointed star (2 rotated squares)
+      for (const rot of [0, Math.PI / 4]) {
+        aCtx.save();
+        aCtx.translate(cx, cy);
+        aCtx.rotate(rot);
+        aCtx.strokeStyle = '#FDFBF7';
+        aCtx.lineWidth = 4.5;
+        aCtx.strokeRect(-cell * 0.3, -cell * 0.3, cell * 0.6, cell * 0.6);
+
+        aCtx.strokeStyle = 'rgba(156, 142, 120, 0.55)';
+        aCtx.lineWidth = 1.6;
+        aCtx.strokeRect(-cell * 0.22, -cell * 0.22, cell * 0.44, cell * 0.44);
+        aCtx.restore();
+      }
+
+      // Inner floral rosette dot
+      aCtx.fillStyle = '#FAF7F0';
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+      aCtx.fill();
+    }
+  }
+
+  // Diagonal interlocking sebka diamond lattice lines
+  aCtx.strokeStyle = 'rgba(196, 184, 163, 0.45)';
+  aCtx.lineWidth = 2;
+  for (let i = -4; i <= 8; i++) {
+    aCtx.beginPath();
+    aCtx.moveTo(i * cell, 0);
+    aCtx.lineTo(i * cell + size, size);
+    aCtx.stroke();
+
+    aCtx.beginPath();
+    aCtx.moveTo(i * cell, 0);
+    aCtx.lineTo(i * cell - size, size);
+    aCtx.stroke();
+  }
+
+  const aImg = aCtx.getImageData(0, 0, size, size);
+  const heights = new Float32Array(size * size);
+  for (let i = 0; i < size * size; i++) {
+    const grain = (rand() - 0.5) * 6;
+    aImg.data[i * 4] = Math.min(255, Math.max(0, aImg.data[i * 4] + grain));
+    aImg.data[i * 4 + 1] = Math.min(255, Math.max(0, aImg.data[i * 4 + 1] + grain));
+    aImg.data[i * 4 + 2] = Math.min(255, Math.max(0, aImg.data[i * 4 + 2] + grain));
+    heights[i] = aImg.data[i * 4] / 255;
+  }
+  aCtx.putImageData(aImg, 0, 0);
+
+  const normalCanvas = heightBufferToNormalCanvas(heights, size, 1.85);
+
+  return {
+    map: configureTexture(albedoCanvas, repeatX, repeatY, true, anisotropy),
+    normalMap: configureTexture(normalCanvas, repeatX, repeatY, false, anisotropy),
+    roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false, anisotropy),
+  };
+}
+
+/**
+ * Rich carved honey-amber Algerian cedarwood door texture with traditional
+ * recessed geometric 8-pointed star medallions (matching image_ffee854d.png).
+ */
+export function createCarvedCedarDoorTextures(
+  anisotropy = 8,
+): PBRTextureSet {
+  const size = 512;
+  const rand = seededRandom(9245);
+
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = size;
+  albedoCanvas.height = size;
+  const aCtx = albedoCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  // Rich warm cedarwood base (#8E4B1B)
+  aCtx.fillStyle = '#8E4B1B';
+  aCtx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = 'rgb(96, 96, 96)';
+  rCtx.fillRect(0, 0, size, size);
+
+  // Natural vertical cedar grain
+  for (let i = 0; i < 320; i++) {
+    const x = rand() * size;
+    const dark = rand() > 0.4;
+    aCtx.strokeStyle = dark
+      ? `rgba(54, 24, 6, ${0.14 + rand() * 0.16})`
+      : `rgba(176, 108, 48, ${0.12 + rand() * 0.14})`;
+    aCtx.lineWidth = 0.8 + rand() * 2.2;
+    aCtx.beginPath();
+    aCtx.moveTo(x, 0);
+    aCtx.bezierCurveTo(
+      x + (rand() - 0.5) * 6,
+      size * 0.35,
+      x + (rand() - 0.5) * 6,
+      size * 0.7,
+      x + (rand() - 0.5) * 4,
+      size,
+    );
+    aCtx.stroke();
+  }
+
+  // Carved outer border molding & 3 stacked geometric khatam star panels
+  aCtx.strokeStyle = 'rgba(46, 20, 5, 0.72)';
+  aCtx.lineWidth = 8;
+  aCtx.strokeRect(24, 24, size - 48, size - 48);
+
+  const panelCentersY = [108, 256, 404];
+  for (const cy of panelCentersY) {
+    const cx = size / 2;
+    // Recessed carved panel border
+    aCtx.strokeStyle = 'rgba(42, 18, 4, 0.7)';
+    aCtx.lineWidth = 4;
+    aCtx.strokeRect(72, cy - 58, size - 144, 116);
+
+    aCtx.strokeStyle = 'rgba(202, 134, 64, 0.55)';
+    aCtx.lineWidth = 2;
+    aCtx.strokeRect(80, cy - 50, size - 160, 100);
+
+    // Carved 8-pointed star rosette inside panel
+    for (const rot of [0, Math.PI / 4]) {
+      aCtx.save();
+      aCtx.translate(cx, cy);
+      aCtx.rotate(rot);
+      aCtx.strokeStyle = 'rgba(42, 18, 4, 0.75)';
+      aCtx.lineWidth = 4;
+      aCtx.strokeRect(-30, -30, 60, 60);
+      aCtx.strokeStyle = 'rgba(205, 140, 70, 0.65)';
+      aCtx.lineWidth = 1.8;
+      aCtx.strokeRect(-26, -26, 52, 52);
+      aCtx.restore();
+    }
+  }
+
+  const aData = aCtx.getImageData(0, 0, size, size).data;
+  const heights = new Float32Array(size * size);
+  for (let i = 0; i < size * size; i++) {
+    heights[i] = aData[i * 4] / 255;
+  }
+  const normalCanvas = heightBufferToNormalCanvas(heights, size, 1.45);
+
+  return {
+    map: configureTexture(albedoCanvas, 1, 1, true, anisotropy),
+    normalMap: configureTexture(normalCanvas, 1, 1, false, anisotropy),
+    roughnessMap: configureTexture(roughCanvas, 1, 1, false, anisotropy),
+  };
+}
+
 export function disposePBRTextureSet(set: PBRTextureSet): void {
   set.map.dispose();
   set.normalMap.dispose();

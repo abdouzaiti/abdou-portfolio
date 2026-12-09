@@ -60,6 +60,11 @@ export function KeyboardControls() {
             store.doorState === 'closed'
           ) {
             store.triggerDoorOpen();
+          } else if (
+            store.activeTarget?.type === 'garden-door' &&
+            store.gardenDoorState === 'closed'
+          ) {
+            store.triggerGardenDoorOpen();
           } else if (store.activeTarget?.id === 'floating-archives-book') {
             store.openComicBook();
           } else if (store.activeTarget?.type === 'photo') {

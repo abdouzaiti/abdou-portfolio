@@ -12,7 +12,12 @@ export type ExperienceState =
 
 export type DoorState = 'closed' | 'opening' | 'open';
 
-export type InteractionType = 'door' | 'boyfriend' | 'photo' | 'final-letter';
+export type InteractionType =
+  | 'door'
+  | 'garden-door'
+  | 'boyfriend'
+  | 'photo'
+  | 'final-letter';
 
 export interface InteractionTarget {
   id: string;
@@ -69,6 +74,17 @@ export const CENTRAL_WALL_DIMS = {
   width: 2,  // Z-axis thickness (-9 to -11)
   height: 3, // Y-axis height (0 to 3)
   center: [0, 1.5, -10] as [number, number, number],
+} as const;
+
+export const GARDEN_DIMS = {
+  width: 11, // X-axis span (-5.5 to +5.5)
+  length: 10.65, // Z-axis span (-20.35 to -31.0)
+  height: 4.5,
+  wallThickness: 0.35,
+  zSouth: -20.35,
+  zNorth: -31.0,
+  centerZ: -25.675,
+  doorPosition: [0, 0, -20.175] as [number, number, number],
 } as const;
 
 export function canPlayerMoveInState(state: ExperienceState): boolean {

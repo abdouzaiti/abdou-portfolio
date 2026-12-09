@@ -142,9 +142,12 @@ export function ExteriorWalls() {
       </mesh>
 
       {/* ==================== MUSEUM PERIMETER WALLS ==================== */}
-      {/* North Wall (Z = -20) */}
-      <mesh position={[0, mh / 2, -ml - wt / 2]} receiveShadow>
-        <boxGeometry args={[mw + wt * 2, mh, wt]} />
+      {/* North Wall Left Segment (Z = -20, X: -7-wt to -1.2) */}
+      <mesh
+        position={[-sideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
+        receiveShadow
+      >
+        <boxGeometry args={[sideWallWidth + wt, mh, wt]} />
         <meshStandardMaterial
           map={calacattaMarble.map}
           normalMap={calacattaMarble.normalMap}
@@ -154,23 +157,82 @@ export function ExteriorWalls() {
         />
       </mesh>
       <CuboidCollider
-        args={[(mw + wt * 2) / 2, mh / 2, wt / 2]}
-        position={[0, mh / 2, -ml - wt / 2]}
+        args={[(sideWallWidth + wt) / 2, mh / 2, wt / 2]}
+        position={[-sideWallCenterX - wt / 2, mh / 2, -ml - wt / 2]}
       />
-      <mesh position={[0, 0.03, -ml + 0.01]}>
-        <boxGeometry args={[mw, 0.06, 0.02]} />
+      <mesh position={[-sideWallCenterX, 0.03, -ml + 0.01]}>
+        <boxGeometry args={[sideWallWidth, 0.06, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
-      <mesh position={[0, 0.066, -ml + 0.012]}>
-        <boxGeometry args={[mw, 0.012, 0.024]} />
+      <mesh position={[-sideWallCenterX, 0.066, -ml + 0.012]}>
+        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
+      <mesh position={[-sideWallCenterX, mh - 0.046, -ml + 0.012]}>
+        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+        <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
+      </mesh>
+      <mesh position={[-sideWallCenterX, mh - 0.02, -ml + 0.01]}>
+        <boxGeometry args={[sideWallWidth, 0.04, 0.02]} />
+        <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
+      </mesh>
+
+      {/* North Wall Right Segment (Z = -20, X: +1.2 to +7+wt) */}
+      <mesh
+        position={[sideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
+        receiveShadow
+      >
+        <boxGeometry args={[sideWallWidth + wt, mh, wt]} />
+        <meshStandardMaterial
+          map={calacattaMarble.map}
+          normalMap={calacattaMarble.normalMap}
+          roughnessMap={calacattaMarble.roughnessMap}
+          roughness={0.54}
+          metalness={0.05}
+        />
+      </mesh>
+      <CuboidCollider
+        args={[(sideWallWidth + wt) / 2, mh / 2, wt / 2]}
+        position={[sideWallCenterX + wt / 2, mh / 2, -ml - wt / 2]}
+      />
+      <mesh position={[sideWallCenterX, 0.03, -ml + 0.01]}>
+        <boxGeometry args={[sideWallWidth, 0.06, 0.02]} />
+        <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
+      </mesh>
+      <mesh position={[sideWallCenterX, 0.066, -ml + 0.012]}>
+        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+        <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
+      </mesh>
+      <mesh position={[sideWallCenterX, mh - 0.046, -ml + 0.012]}>
+        <boxGeometry args={[sideWallWidth, 0.012, 0.024]} />
+        <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
+      </mesh>
+      <mesh position={[sideWallCenterX, mh - 0.02, -ml + 0.01]}>
+        <boxGeometry args={[sideWallWidth, 0.04, 0.02]} />
+        <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
+      </mesh>
+
+      {/* North Wall Upper Lintel above Garden Door (X: -1.2 to +1.2, Y: 2.8 to 4.5) */}
+      <mesh position={[0, lintelCenterY, -ml - wt / 2]} receiveShadow>
+        <boxGeometry args={[DOOR_DIMS.openingWidth, lintelHeight, wt]} />
+        <meshStandardMaterial
+          map={calacattaMarble.map}
+          normalMap={calacattaMarble.normalMap}
+          roughnessMap={calacattaMarble.roughnessMap}
+          roughness={0.54}
+          metalness={0.05}
+        />
+      </mesh>
+      <CuboidCollider
+        args={[DOOR_DIMS.openingWidth / 2, lintelHeight / 2, wt / 2]}
+        position={[0, lintelCenterY, -ml - wt / 2]}
+      />
       <mesh position={[0, mh - 0.046, -ml + 0.012]}>
-        <boxGeometry args={[mw, 0.012, 0.024]} />
+        <boxGeometry args={[DOOR_DIMS.openingWidth, 0.012, 0.024]} />
         <meshStandardMaterial color={PALETTE.champagne} metalness={0.86} roughness={0.26} />
       </mesh>
       <mesh position={[0, mh - 0.02, -ml + 0.01]}>
-        <boxGeometry args={[mw, 0.04, 0.02]} />
+        <boxGeometry args={[DOOR_DIMS.openingWidth, 0.04, 0.02]} />
         <meshStandardMaterial color={PALETTE.darkWood} metalness={0.78} roughness={0.34} />
       </mesh>
 
