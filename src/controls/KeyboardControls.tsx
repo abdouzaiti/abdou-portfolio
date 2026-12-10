@@ -84,6 +84,8 @@ export function KeyboardControls() {
             store.triggerGardenDoorOpen();
           } else if (store.activeTarget?.id === 'floating-archives-book') {
             store.openComicBook();
+          } else if (store.activeTarget?.id === 'abdou-mosta-tram') {
+            store.openMostaTram();
           } else if (store.activeTarget?.type === 'photo') {
             store.openFrameInspection(store.activeTarget.id);
           }
@@ -91,7 +93,9 @@ export function KeyboardControls() {
         }
         case 'Escape': {
           const store = useGameStore.getState();
-          if (store.isComicBookOpen) {
+          if (store.isMostaTramOpen) {
+            store.closeMostaTram();
+          } else if (store.isComicBookOpen) {
             store.closeComicBook();
           } else if (store.experienceState === 'viewing-photo') {
             store.closeFrameInspection();

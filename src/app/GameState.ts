@@ -86,7 +86,9 @@ export const GARDEN_DIMS = {
   centerZ: -25.675,
   doorPosition: [0, 0, -20.175] as [number, number, number],
   bookPosition: [0, 0, -25.7] as [number, number, number],
-  fountainPosition: [0, 0, -29.2] as [number, number, number],
+  fountainPosition: [0, 0, -27.72] as [number, number, number],
+  cha3biPosition: [0, 0, -29.98] as [number, number, number],
+  abdouPosition: [-3.85, 0, -25.6] as [number, number, number],
 } as const;
 
 export function canPlayerMoveInState(state: ExperienceState): boolean {

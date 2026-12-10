@@ -14,6 +14,7 @@ export function MobileControls() {
   const triggerGardenDoorOpen = useGameStore((s) => s.triggerGardenDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
   const openComicBook = useGameStore((s) => s.openComicBook);
+  const openMostaTram = useGameStore((s) => s.openMostaTram);
   const handLeadingEnabled = useGameStore((s) => s.handLeadingEnabled);
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
 
@@ -112,6 +113,8 @@ export function MobileControls() {
       triggerGardenDoorOpen();
     } else if (activeTarget?.id === 'floating-archives-book') {
       openComicBook();
+    } else if (activeTarget?.id === 'abdou-mosta-tram') {
+      openMostaTram();
     } else if (activeTarget?.type === 'photo') {
       openFrameInspection(activeTarget.id);
     }
@@ -175,9 +178,11 @@ export function MobileControls() {
                   ? 'Open Garden'
                   : activeTarget.id === 'floating-archives-book'
                     ? 'Open Portfolio'
-                    : activeTarget.type === 'photo'
-                      ? 'View Project'
-                      : activeTarget.label}
+                    : activeTarget.id === 'abdou-mosta-tram'
+                      ? 'Open Mosta Tram'
+                      : activeTarget.type === 'photo'
+                        ? 'View Project'
+                        : activeTarget.label}
             </span>
           </button>
         )}

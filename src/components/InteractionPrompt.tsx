@@ -8,6 +8,7 @@ export function InteractionPrompt() {
   const triggerGardenDoorOpen = useGameStore((s) => s.triggerGardenDoorOpen);
   const openFrameInspection = useGameStore((s) => s.openFrameInspection);
   const openComicBook = useGameStore((s) => s.openComicBook);
+  const openMostaTram = useGameStore((s) => s.openMostaTram);
 
   if (!activeTarget || touchControlsEnabled) return null;
   if (
@@ -25,6 +26,8 @@ export function InteractionPrompt() {
       triggerGardenDoorOpen();
     } else if (activeTarget.id === 'floating-archives-book') {
       openComicBook();
+    } else if (activeTarget.id === 'abdou-mosta-tram') {
+      openMostaTram();
     } else if (activeTarget.type === 'photo') {
       openFrameInspection(activeTarget.id);
     }

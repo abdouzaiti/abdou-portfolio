@@ -160,6 +160,19 @@ export function CharacterController() {
         } as any;
       }
 
+      // Proximity check for Abdou sculpture in the West bay (Mosta Tram live experience)
+      const distToAbdou = Math.hypot(
+        t.x - GARDEN_DIMS.abdouPosition[0],
+        t.z - GARDEN_DIMS.abdouPosition[2],
+      );
+      if (distToAbdou < 2.55 && distToAbdou < minDistance) {
+        minDistance = distToAbdou;
+        closestFrame = {
+          id: 'abdou-mosta-tram',
+          title: 'Mosta Tram (Live App)',
+        } as any;
+      }
+
       if (closestFrame) {
         if (store.activeTarget?.id !== closestFrame.id) {
           store.setActiveTarget({

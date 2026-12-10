@@ -14,7 +14,14 @@ import { MuseumRoom } from '../world/MuseumRoom';
 
 import { useGameStore } from '../stores/gameStore';
 
-const REQUIRED_ASSET_KEYS = ['her', 'hergarden', 'abdou', 'abdou-logo', 'moto'];
+const REQUIRED_ASSET_KEYS = [
+  'her',
+  'hergarden',
+  'abdou',
+  'abdou-logo',
+  'moto',
+  'cha3bi',
+];
 
 function ShaderWarmup() {
   const { gl, scene, camera } = useThree();

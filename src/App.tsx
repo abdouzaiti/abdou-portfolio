@@ -12,6 +12,7 @@ import { FrameInspectModal } from './components/FrameInspectModal';
 import { InkwellScrollComic } from './components/InkwellScrollComic';
 import { InteractionPrompt } from './components/InteractionPrompt';
 import { LoadingScreen } from './components/LoadingScreen';
+import { MostaTramModal } from './components/MostaTramModal';
 import { PauseMenu } from './components/PauseMenu';
 import { HandLeadingControls } from './controls/HandLeadingControls';
 import { MobileControls } from './controls/MobileControls';
@@ -209,6 +210,7 @@ export default function App() {
         </div>
       )}
 
+      <MostaTramModal />
       <PauseMenu />
       <LoadingScreen />
     </main>

@@ -65,6 +65,9 @@ interface GameStoreState {
   isComicBookOpen: boolean;
   openComicBook: () => void;
   closeComicBook: () => void;
+  isMostaTramOpen: boolean;
+  openMostaTram: () => void;
+  closeMostaTram: () => void;
   openFrameInspection: (frameId: string) => void;
   closeFrameInspection: () => void;
   resetToHallway: () => void;
@@ -141,7 +144,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set((s) => {
       if (s.loadedAssetKeys.includes(key)) return s;
       const nextKeys = [...s.loadedAssetKeys, key];
-      const modelPct = Math.round((nextKeys.length / 5) * 95);
+      const modelPct = Math.round((nextKeys.length / 6) * 95);
       return {
         loadedAssetKeys: nextKeys,
         loadingProgress: Math.max(s.loadingProgress, modelPct),
@@ -274,6 +277,38 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     });
   },
 
+  isMostaTramOpen: false,
+
+  openMostaTram: () => {
+    const { experienceState } = get();
+    if (
+      experienceState === 'hallway' ||
+      experienceState === 'museum-intro' ||
+      experienceState === 'exploring'
+    ) {
+      set({
+        stateBeforePause: experienceState,
+        experienceState: 'viewing-photo',
+        isMostaTramOpen: true,
+      });
+    } else {
+      set({ isMostaTramOpen: true });
+    }
+  },
+
+  closeMostaTram: () => {
+    const { experienceState, stateBeforePause } = get();
+    set({
+      isMostaTramOpen: false,
+      experienceState:
+        experienceState === 'viewing-photo'
+          ? stateBeforePause === 'viewing-photo'
+            ? 'exploring'
+            : stateBeforePause
+          : experienceState,
+    });
+  },
+
   openFrameInspection: (frameId) => {
     const { experienceState } = get();
     if (
@@ -310,6 +345,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeTarget: null,
       inspectedFrameId: null,
       isComicBookOpen: false,
+      isMostaTramOpen: false,
       hasEnteredMuseum: false,
       resetCounter: s.resetCounter + 1,
     })),

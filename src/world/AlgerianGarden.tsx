@@ -1,4 +1,4 @@
-import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef } from 'react';
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -13,6 +13,7 @@ import {
   disposePBRTextureSet,
 } from '../utils/proceduralTextures';
 import { soundEffects } from '../utils/soundEffects';
+import { Cha3biGardenShowcase } from './Cha3biEnsemble';
 
 function normalizePlanarUVs(
   geo: THREE.BufferGeometry,
@@ -653,6 +654,31 @@ function AbdouGardenShowcase({
   position: [number, number, number];
   rotation: [number, number, number];
 }) {
+  const [hovered, setHovered] = useState(false);
+  const experienceState = useGameStore((s) => s.experienceState);
+  const openMostaTram = useGameStore((s) => s.openMostaTram);
+
+  useEffect(() => {
+    if (
+      hovered &&
+      experienceState !== 'viewing-photo' &&
+      experienceState !== 'paused'
+    ) {
+      document.body.style.cursor = 'pointer';
+    } else {
+      document.body.style.cursor = 'default';
+    }
+    return () => {
+      document.body.style.cursor = 'default';
+    };
+  }, [hovered, experienceState]);
+
+  const handleOpenApp = (e: { stopPropagation: () => void; delta?: number }) => {
+    if (typeof e.delta === 'number' && e.delta > 6) return;
+    e.stopPropagation();
+    openMostaTram();
+  };
+
   return (
     <RigidBody
       type="fixed"
@@ -673,6 +699,21 @@ function AbdouGardenShowcase({
         <meshStandardMaterial color="#D4A64A" roughness={0.24} metalness={0.9} />
       </mesh>
 
+      {/* Fast lightweight click/hover hit volume enveloping Abdou & showcase plinth */}
+      <mesh
+        position={[0, 0.94, 0]}
+        userData={{ ignoreCameraOcclusion: true }}
+        onClick={handleOpenApp}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={() => setHovered(false)}
+      >
+        <boxGeometry args={[1.44, 1.88, 1.14]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
       <MotoErrorBoundary
         onError={() => {
           const s = useGameStore.getState();
@@ -687,7 +728,7 @@ function AbdouGardenShowcase({
 
       <pointLight
         position={[0, 2.2, 0]}
-        intensity={3.0}
+        intensity={hovered ? 4.4 : 3.0}
         distance={5}
         decay={1.6}
         color="#FFF3D6"
@@ -1275,7 +1316,7 @@ export function AlgerianGarden() {
         {/* ==================== 5. SCALLOPED MARBLE & ZELLIJ FOUNTAIN (NORTH ALCOVE PROMENADE) ==================== */}
         <group
           position={[fountainX, 0, fountainZ]}
-          scale={0.68}
+          scale={0.56}
           userData={{ ignoreCameraOcclusion: true }}
         >
           {/* Octagonal zellij basin wall */}
@@ -1396,8 +1437,8 @@ export function AlgerianGarden() {
         {/* Terracotta pots flanking courtyard doorway & central fountain view */}
         <TerracottaPlanterPot position={[-1.95, 0, zSouth - 0.52]} />
         <TerracottaPlanterPot position={[1.95, 0, zSouth - 0.52]} />
-        <TerracottaPlanterPot position={[-1.45, 0, zNorth + 0.58]} />
-        <TerracottaPlanterPot position={[1.45, 0, zNorth + 0.58]} />
+        <TerracottaPlanterPot position={[-2.15, 0, zNorth + 0.68]} />
+        <TerracottaPlanterPot position={[2.15, 0, zNorth + 0.68]} />
 
         {/* ==================== 7. GLAZED EMERALD COURTYARD EAVES & OPEN SKY ==================== */}
         {/* Emerald tiled roof eaves framing the sunlit courtyard sky */}
@@ -1421,8 +1462,14 @@ export function AlgerianGarden() {
 
       {/* Fountain collider in its own unscaled RigidBody at exact world coordinates */}
       <RigidBody type="fixed" colliders={false} position={[fountainX, 0, fountainZ]}>
-        <CylinderCollider args={[0.45, 0.84]} position={[0, 0.45, 0]} />
+        <CylinderCollider args={[0.45, 0.7]} position={[0, 0.45, 0]} />
       </RigidBody>
+
+      {/* Chaâbi Ensemble Showcase at the back ('au fond') of the courtyard facing the door (+Z) */}
+      <Cha3biGardenShowcase
+        position={GARDEN_DIMS.cha3biPosition}
+        rotation={[0, 0, 0]}
+      />
 
       {/* Motorcycle showcase parked in the East courtyard terrace bay */}
       <GardenMotorcycleShowcase
@@ -1432,7 +1479,7 @@ export function AlgerianGarden() {
 
       {/* Abdou standing model showcase parked in the West courtyard terrace bay */}
       <AbdouGardenShowcase
-        position={[-3.85, 0, -25.6]}
+        position={GARDEN_DIMS.abdouPosition}
         rotation={[0, Math.PI * 0.65, 0]}
       />
 
