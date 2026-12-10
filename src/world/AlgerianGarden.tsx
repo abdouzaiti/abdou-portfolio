@@ -332,12 +332,15 @@ function BrassCourtyardLantern({
 }
 
 class MotoErrorBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onError?: () => void },
   { hasError: boolean }
 > {
   state = { hasError: false };
   static getDerivedStateFromError() {
     return { hasError: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
   }
   render() {
     if (this.state.hasError) return null;
@@ -381,6 +384,10 @@ function GardenMotoModel() {
     return wrapper;
   }, [gltf.scene]);
 
+  useEffect(() => {
+    useGameStore.getState().reportAssetLoaded('moto');
+  }, [normalizedRoot]);
+
   return <primitive object={normalizedRoot} />;
 }
 
@@ -412,7 +419,9 @@ function GardenMotorcycleShowcase({
         <meshStandardMaterial color="#D4A64A" roughness={0.24} metalness={0.9} />
       </mesh>
 
-      <MotoErrorBoundary>
+      <MotoErrorBoundary
+        onError={() => useGameStore.getState().reportAssetLoaded('moto')}
+      >
         <Suspense fallback={null}>
           <GardenMotoModel />
         </Suspense>
@@ -455,23 +464,31 @@ function AbdouModel() {
     let active = true;
     let loadedTex: THREE.Texture | null = null;
     const loader = new THREE.TextureLoader();
-    loader.load('/mostarunclub.png', (tex) => {
-      if (!active) {
-        tex.dispose();
-        return;
-      }
-      loadedTex = tex;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.anisotropy = 8;
-      tex.generateMipmaps = true;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.needsUpdate = true;
-      logoUniforms.uShirtLogoMap.value = tex;
-      logoUniforms.uHasLogo.value = 1;
-    });
+    loader.load(
+      '/mostarunclub.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        loadedTex = tex;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 8;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        logoUniforms.uShirtLogoMap.value = tex;
+        logoUniforms.uHasLogo.value = 1;
+        useGameStore.getState().reportAssetLoaded('abdou-logo');
+      },
+      undefined,
+      () => {
+        useGameStore.getState().reportAssetLoaded('abdou-logo');
+      },
+    );
     return () => {
       active = false;
       loadedTex?.dispose();
@@ -618,6 +635,7 @@ if (inShirtZone) {
   }, [gltf.scene, logoUniforms]);
 
   useEffect(() => {
+    useGameStore.getState().reportAssetLoaded('abdou');
     return () => {
       for (const m of clonedMaterials) {
         m.dispose();
@@ -655,7 +673,13 @@ function AbdouGardenShowcase({
         <meshStandardMaterial color="#D4A64A" roughness={0.24} metalness={0.9} />
       </mesh>
 
-      <MotoErrorBoundary>
+      <MotoErrorBoundary
+        onError={() => {
+          const s = useGameStore.getState();
+          s.reportAssetLoaded('abdou');
+          s.reportAssetLoaded('abdou-logo');
+        }}
+      >
         <Suspense fallback={null}>
           <AbdouModel />
         </Suspense>

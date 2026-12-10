@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useGameStore } from '../stores/gameStore';
 import { museumMusic } from '../utils/museumMusic';
 import { soundEffects } from '../utils/soundEffects';
@@ -7,16 +6,13 @@ export function LoadingScreen() {
   const experienceState = useGameStore((s) => s.experienceState);
   const startExperience = useGameStore((s) => s.startExperience);
   const touchControlsEnabled = useGameStore((s) => s.touchControlsEnabled);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), 450);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const assetsReady = useGameStore((s) => s.assetsReady);
+  const loadingProgress = useGameStore((s) => s.loadingProgress);
 
   if (experienceState !== 'loading') return null;
 
   const handleEnter = () => {
+    if (!assetsReady) return;
     soundEffects.playUiChime();
     startExperience();
     museumMusic.start();
@@ -35,14 +31,16 @@ export function LoadingScreen() {
 
         <button
           type="button"
-          disabled={!ready}
+          disabled={!assetsReady}
           onClick={(e) => {
             e.currentTarget.blur();
             handleEnter();
           }}
-          className="inline-flex items-center justify-center px-8 py-3 text-sm font-medium tracking-wide bg-[#F4F5F7] text-[#111215] hover:bg-[#EFE7DA] transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center justify-center px-8 py-3 text-sm font-medium tracking-wide bg-[#F4F5F7] text-[#111215] hover:bg-[#EFE7DA] transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-wait"
         >
-          {ready ? 'Enter Hallway' : 'Preparing Gallery...'}
+          {assetsReady
+            ? 'Enter Hallway'
+            : `Preparing 3D Models... ${loadingProgress}%`}
         </button>
 
         <p className="mt-8 text-xs text-[#7D8490]">

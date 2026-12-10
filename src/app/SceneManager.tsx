@@ -12,31 +12,73 @@ import { detectSoftwareWebGL } from '../utils/webglCapabilities';
 import { Lighting } from '../world/Lighting';
 import { MuseumRoom } from '../world/MuseumRoom';
 
+import { useGameStore } from '../stores/gameStore';
+
+const REQUIRED_ASSET_KEYS = ['her', 'hergarden', 'abdou', 'abdou-logo', 'moto'];
+
 function ShaderWarmup() {
   const { gl, scene, camera } = useThree();
   const warmedRef = useRef(false);
+  const loadedAssetKeys = useGameStore((s) => s.loadedAssetKeys);
 
+  // Reflect Three.js DefaultLoadingManager progress while GLBs & textures download
+  useEffect(() => {
+    const prevOnProgress = THREE.DefaultLoadingManager.onProgress;
+    THREE.DefaultLoadingManager.onProgress = (url, loaded, total) => {
+      prevOnProgress?.(url, loaded, total);
+      if (total > 0) {
+        const pct = Math.round((loaded / total) * 90);
+        useGameStore.getState().setLoadingProgress(pct);
+      }
+    };
+    return () => {
+      THREE.DefaultLoadingManager.onProgress = prevOnProgress;
+    };
+  }, []);
+
+  // Compile shaders & mark assetsReady once every GLB & shirt logo has actually mounted
   useEffect(() => {
     if (warmedRef.current) return;
-    let rafId = 0;
-    let timerId = 0;
+    const allMounted = REQUIRED_ASSET_KEYS.every((k) =>
+      loadedAssetKeys.includes(k),
+    );
+    if (!allMounted) return;
 
-    rafId = requestAnimationFrame(() => {
-      timerId = window.setTimeout(() => {
-        if (warmedRef.current) return;
+    warmedRef.current = true;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = requestAnimationFrame(() => {
+      try {
+        gl.compile(scene, camera);
+      } catch {
+        // Ignore non-fatal compile edge cases on fallback contexts
+      }
+      raf2 = requestAnimationFrame(() => {
+        useGameStore.getState().setAssetsReady(true);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [gl, scene, camera, loadedAssetKeys]);
+
+  // Safety fallback in case a network extension blocks an individual non-critical resource
+  useEffect(() => {
+    const safety = window.setTimeout(() => {
+      if (!warmedRef.current) {
         warmedRef.current = true;
         try {
           gl.compile(scene, camera);
         } catch {
-          // Ignore non-fatal compile edge cases on fallback contexts
+          // Ignore compile edge cases
         }
-      }, 60);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
-    };
+        useGameStore.getState().setAssetsReady(true);
+      }
+    }, 15000);
+    return () => window.clearTimeout(safety);
   }, [gl, scene, camera]);
 
   return null;

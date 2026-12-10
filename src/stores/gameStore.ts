@@ -28,6 +28,9 @@ interface GameStoreState {
   handLeadingStatus: HandLeadingStatus;
   handLeadingError: string | null;
   handGestureLabel: string;
+  assetsReady: boolean;
+  loadingProgress: number;
+  loadedAssetKeys: string[];
 
   setExperienceState: (next: ExperienceState) => void;
   setDoorState: (door: DoorState) => void;
@@ -46,6 +49,9 @@ interface GameStoreState {
     error?: string | null,
   ) => void;
   setHandGestureLabel: (label: string) => void;
+  reportAssetLoaded: (key: string) => void;
+  setLoadingProgress: (progress: number) => void;
+  setAssetsReady: (ready: boolean) => void;
   toggleMute: () => void;
   unlockAudio: () => void;
   togglePause: () => void;
@@ -94,6 +100,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   handLeadingStatus: 'off',
   handLeadingError: null,
   handGestureLabel: 'Show Hand',
+  assetsReady: false,
+  loadingProgress: 0,
+  loadedAssetKeys: [],
 
   setExperienceState: (next) => set({ experienceState: next }),
   setDoorState: (doorState) => set({ doorState }),
@@ -128,6 +137,25 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   setHandLeadingState: (handLeadingStatus, handLeadingError = null) =>
     set({ handLeadingStatus, handLeadingError }),
   setHandGestureLabel: (handGestureLabel) => set({ handGestureLabel }),
+  reportAssetLoaded: (key) =>
+    set((s) => {
+      if (s.loadedAssetKeys.includes(key)) return s;
+      const nextKeys = [...s.loadedAssetKeys, key];
+      const modelPct = Math.round((nextKeys.length / 5) * 95);
+      return {
+        loadedAssetKeys: nextKeys,
+        loadingProgress: Math.max(s.loadingProgress, modelPct),
+      };
+    }),
+  setLoadingProgress: (loadingProgress) =>
+    set((s) => ({
+      loadingProgress: Math.max(s.loadingProgress, Math.min(99, loadingProgress)),
+    })),
+  setAssetsReady: (assetsReady) =>
+    set((s) => ({
+      assetsReady,
+      loadingProgress: assetsReady ? 100 : s.loadingProgress,
+    })),
   toggleMute: () => set((s) => ({ isMuted: !s.isMuted })),
   unlockAudio: () => set({ audioUnlocked: true }),
 

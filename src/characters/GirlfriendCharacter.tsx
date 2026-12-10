@@ -531,13 +531,15 @@ function GirlfriendGLBModel({
   }, [hasEmbeddedAnimations, gltf.animations, rig.root]);
 
   useEffect(() => {
+    const assetKey = modelUrl.includes('hergarden') ? 'hergarden' : 'her';
+    useGameStore.getState().reportAssetLoaded(assetKey);
     return () => {
       mixerSetup?.mixer.stopAllAction();
       for (const mat of rig.disposableMaterials) {
         mat.dispose();
       }
     };
-  }, [rig, mixerSetup]);
+  }, [rig, mixerSetup, modelUrl]);
 
   useFrame((state, delta) => {
     if (!activeRef.current) return;
@@ -705,12 +707,15 @@ function GirlfriendFallbackSilhouette() {
 }
 
 class ModelErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
+  { fallback: ReactNode; children: ReactNode; onError?: () => void },
   { hasError: boolean }
 > {
   state = { hasError: false };
   static getDerivedStateFromError() {
     return { hasError: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
   }
   render() {
     if (this.state.hasError) return this.props.fallback;
@@ -747,8 +752,11 @@ export function GirlfriendCharacter(props: GirlfriendCharacterProps) {
   return (
     <group>
       <group ref={museumModelRef}>
-        <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
-          <Suspense fallback={<GirlfriendFallbackSilhouette />}>
+        <ModelErrorBoundary
+          fallback={<GirlfriendFallbackSilhouette />}
+          onError={() => useGameStore.getState().reportAssetLoaded('her')}
+        >
+          <Suspense fallback={null}>
             <GirlfriendGLBModel
               {...props}
               modelUrl="/models/her.glb"
@@ -759,8 +767,11 @@ export function GirlfriendCharacter(props: GirlfriendCharacterProps) {
         </ModelErrorBoundary>
       </group>
       <group ref={gardenModelRef}>
-        <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
-          <Suspense fallback={<GirlfriendFallbackSilhouette />}>
+        <ModelErrorBoundary
+          fallback={<GirlfriendFallbackSilhouette />}
+          onError={() => useGameStore.getState().reportAssetLoaded('hergarden')}
+        >
+          <Suspense fallback={null}>
             <GirlfriendGLBModel
               {...props}
               modelUrl="/models/hergarden.glb"
