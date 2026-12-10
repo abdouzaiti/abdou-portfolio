@@ -36,7 +36,10 @@ export function LoadingScreen() {
         <button
           type="button"
           disabled={!ready}
-          onClick={handleEnter}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            handleEnter();
+          }}
           className="inline-flex items-center justify-center px-8 py-3 text-sm font-medium tracking-wide bg-[#F4F5F7] text-[#111215] hover:bg-[#EFE7DA] transition-colors cursor-pointer disabled:opacity-50"
         >
           {ready ? 'Enter Hallway' : 'Preparing Gallery...'}

@@ -10,6 +10,7 @@ class MuseumDualTrackMusicEngine {
   private fadeTimer: number | null = null;
 
   private lastPlayerZ = 6.2;
+  private lastComputedZ = NaN;
 
   private currentMuseumVol = 0;
   private currentGardenVol = 0;
@@ -130,6 +131,23 @@ class MuseumDualTrackMusicEngine {
   }
 
   private stepVolumes(): void {
+    const museumSettled =
+      Math.abs(this.targetMuseumVol - this.currentMuseumVol) < 0.001 &&
+      (!this.museumAudio ||
+        (this.targetMuseumVol > 0.005
+          ? !this.museumAudio.paused
+          : this.museumAudio.paused));
+    const gardenSettled =
+      Math.abs(this.targetGardenVol - this.currentGardenVol) < 0.001 &&
+      (!this.gardenAudio ||
+        (this.targetGardenVol > 0.005
+          ? !this.gardenAudio.paused
+          : this.gardenAudio.paused));
+
+    if (museumSettled && gardenSettled) {
+      return;
+    }
+
     const blend = 0.16;
 
     this.currentMuseumVol += (this.targetMuseumVol - this.currentMuseumVol) * blend;
@@ -165,18 +183,27 @@ class MuseumDualTrackMusicEngine {
 
   public start(): void {
     this.ensureElements();
+    this.lastComputedZ = this.lastPlayerZ;
     this.recomputeTargets();
     this.stepVolumes();
   }
 
   public updateProximity(playerZ: number): void {
     this.lastPlayerZ = playerZ;
+    if (
+      !Number.isNaN(this.lastComputedZ) &&
+      Math.abs(playerZ - this.lastComputedZ) < 0.04
+    ) {
+      return;
+    }
+    this.lastComputedZ = playerZ;
     this.ensureElements();
     this.recomputeTargets();
   }
 
   public syncWithStore(): void {
     this.ensureElements();
+    this.lastComputedZ = this.lastPlayerZ;
     this.recomputeTargets();
   }
 

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { canPlayerMoveInState } from '../app/GameState';
 import { useGameStore } from '../stores/gameStore';
 
 export interface InputState {
@@ -27,7 +28,23 @@ export const playerInputState: InputState = {
   handY: 0,
 };
 
+function clearKeyboardMovementKeys() {
+  playerInputState.forward = false;
+  playerInputState.backward = false;
+  playerInputState.left = false;
+  playerInputState.right = false;
+  playerInputState.run = false;
+}
+
 export function KeyboardControls() {
+  const experienceState = useGameStore((s) => s.experienceState);
+
+  useEffect(() => {
+    if (!canPlayerMoveInState(experienceState)) {
+      clearKeyboardMovementKeys();
+    }
+  }, [experienceState]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -111,22 +128,23 @@ export function KeyboardControls() {
       }
     };
 
-    const onBlur = () => {
-      playerInputState.forward = false;
-      playerInputState.backward = false;
-      playerInputState.left = false;
-      playerInputState.right = false;
-      playerInputState.run = false;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearKeyboardMovementKeys();
+      }
     };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', onBlur);
+    window.addEventListener('blur', clearKeyboardMovementKeys);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur', clearKeyboardMovementKeys);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      clearKeyboardMovementKeys();
     };
   }, []);
 

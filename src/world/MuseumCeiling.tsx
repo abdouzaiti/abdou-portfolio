@@ -10,7 +10,7 @@ function TrackSpotlight({
   aimAngleZ?: number;
 }) {
   return (
-    <group position={position}>
+    <group position={position} userData={{ ignoreCameraOcclusion: true }}>
       {/* Track adapter stem */}
       <mesh position={[0, -0.04, 0]}>
         <cylinderGeometry args={[0.016, 0.016, 0.08, 10]} />

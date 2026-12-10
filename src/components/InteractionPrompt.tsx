@@ -34,7 +34,10 @@ export function InteractionPrompt() {
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
       <button
         type="button"
-        onClick={handleActivate}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          handleActivate();
+        }}
         className="flex items-center gap-3 px-5 py-2.5 bg-[#14161B]/95 border border-[#D6C7B2]/60 text-[#F4F5F7] shadow-lg hover:bg-[#1E2128] transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-semibold bg-[#EFE7DA] text-[#111215]">

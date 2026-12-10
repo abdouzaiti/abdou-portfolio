@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Hand } from 'lucide-react';
 import { canPlayerMoveInState } from '../app/GameState';
 import { useGameStore } from '../stores/gameStore';
@@ -18,11 +18,38 @@ export function MobileControls() {
   const toggleHandLeading = useGameStore((s) => s.toggleHandLeading);
 
   const activePointerId = useRef<number | null>(null);
+  const touchOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [touchPos, setTouchPos] = useState<{ x: number; y: number } | null>(null);
   const [ballOffset, setBallOffset] = useState({ x: 0, y: 0 });
   const [isRunning, setIsRunning] = useState(false);
 
-  if (!touchControlsEnabled || !canPlayerMoveInState(experienceState)) {
+  const resetJoystick = useCallback(() => {
+    activePointerId.current = null;
+    touchOriginRef.current = null;
+    playerInputState.joystickX = 0;
+    playerInputState.joystickY = 0;
+    playerInputState.run = false;
+    setTouchPos(null);
+    setBallOffset({ x: 0, y: 0 });
+    setIsRunning(false);
+  }, []);
+
+  const canMove = touchControlsEnabled && canPlayerMoveInState(experienceState);
+
+  useEffect(() => {
+    if (!canMove) {
+      resetJoystick();
+    }
+    return () => {
+      activePointerId.current = null;
+      touchOriginRef.current = null;
+      playerInputState.joystickX = 0;
+      playerInputState.joystickY = 0;
+      playerInputState.run = false;
+    };
+  }, [canMove, resetJoystick]);
+
+  if (!canMove) {
     return null;
   }
 
@@ -30,16 +57,23 @@ export function MobileControls() {
     if (activePointerId.current !== null) return;
 
     activePointerId.current = e.pointerId;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setTouchPos({ x: e.clientX, y: e.clientY });
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events that cannot capture pointer
+    }
+    const origin = { x: e.clientX, y: e.clientY };
+    touchOriginRef.current = origin;
+    setTouchPos(origin);
     setBallOffset({ x: 0, y: 0 });
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointerId.current !== e.pointerId || !touchPos) return;
+    const origin = touchOriginRef.current;
+    if (activePointerId.current !== e.pointerId || !origin) return;
 
-    let dx = e.clientX - touchPos.x;
-    let dy = e.clientY - touchPos.y;
+    let dx = e.clientX - origin.x;
+    let dy = e.clientY - origin.y;
     const dist = Math.hypot(dx, dy);
 
     if (dist > JOYSTICK_RADIUS) {
@@ -61,13 +95,14 @@ export function MobileControls() {
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (activePointerId.current !== e.pointerId) return;
-    activePointerId.current = null;
-    setTouchPos(null);
-    setBallOffset({ x: 0, y: 0 });
-    playerInputState.joystickX = 0;
-    playerInputState.joystickY = 0;
-    playerInputState.run = false;
-    setIsRunning(false);
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors when capture is already lost
+    }
+    resetJoystick();
   };
 
   const handleInteract = () => {
@@ -91,6 +126,7 @@ export function MobileControls() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onLostPointerCapture={resetJoystick}
       >
         {/* Dynamic Floating Joystick (Skinny black circle line + small black ball) */}
         {touchPos && (
@@ -126,6 +162,7 @@ export function MobileControls() {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              e.currentTarget.blur();
               handleInteract();
             }}
             className="flex items-center gap-2.5 px-5 py-3.5 bg-[#EFE7DA] text-[#111215] border border-[#D6C7B2] shadow-xl active:scale-95 transition-transform cursor-pointer"
@@ -149,6 +186,7 @@ export function MobileControls() {
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            e.currentTarget.blur();
             toggleHandLeading();
           }}
           aria-pressed={handLeadingEnabled}

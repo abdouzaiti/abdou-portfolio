@@ -178,7 +178,7 @@ function OrangeTree({
   ];
 
   return (
-    <group position={position} scale={scale}>
+    <group position={position} scale={scale} userData={{ ignoreCameraOcclusion: true }}>
       {/* Trunk */}
       <mesh position={[0, 0.72, 0]} castShadow>
         <cylinderGeometry args={[0.065, 0.105, 1.45, 10]} />
@@ -238,7 +238,7 @@ function FloweringShrub({
     [0.22, 0.26, -0.06],
   ];
   return (
-    <group position={position}>
+    <group position={position} userData={{ ignoreCameraOcclusion: true }}>
       <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
         <dodecahedronGeometry args={[0.32, 1]} />
         <meshStandardMaterial color="#266833" roughness={0.84} />
@@ -263,7 +263,7 @@ function TerracottaPlanterPot({
   position: [number, number, number];
 }) {
   return (
-    <group position={position}>
+    <group position={position} userData={{ ignoreCameraOcclusion: true }}>
       <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.24, 0.17, 0.48, 14]} />
         <meshStandardMaterial color="#A8522E" roughness={0.78} />
@@ -305,7 +305,7 @@ function BrassCourtyardLantern({
   position: [number, number, number];
 }) {
   return (
-    <group position={position}>
+    <group position={position} userData={{ ignoreCameraOcclusion: true }}>
       <mesh position={[0, 0.22, 0]}>
         <cylinderGeometry args={[0.008, 0.008, 0.36, 6]} />
         <meshStandardMaterial color="#6D532B" metalness={0.8} roughness={0.35} />
@@ -353,8 +353,9 @@ function GardenMotoModel() {
     cloned.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        mesh.castShadow = true;
+        mesh.castShadow = false;
         mesh.receiveShadow = true;
+        mesh.userData.ignoreCameraOcclusion = true;
       }
     });
 
@@ -431,6 +432,249 @@ function GardenMotorcycleShowcase({
 }
 
 useGLTF.preload('/models/moto.glb');
+
+function AbdouModel() {
+  const gltf = useGLTF('/models/abdou.glb');
+
+  const logoUniforms = useMemo(() => {
+    const fallback = new THREE.DataTexture(
+      new Uint8Array([255, 255, 255, 255]),
+      1,
+      1,
+      THREE.RGBAFormat,
+    );
+    fallback.needsUpdate = true;
+    return {
+      uShirtLogoMap: { value: fallback as THREE.Texture },
+      uHasLogo: { value: 0 },
+      fallback,
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let loadedTex: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
+    loader.load('/mostarunclub.png', (tex) => {
+      if (!active) {
+        tex.dispose();
+        return;
+      }
+      loadedTex = tex;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.anisotropy = 8;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      logoUniforms.uShirtLogoMap.value = tex;
+      logoUniforms.uHasLogo.value = 1;
+    });
+    return () => {
+      active = false;
+      loadedTex?.dispose();
+      logoUniforms.fallback.dispose();
+    };
+  }, [logoUniforms]);
+
+  const { normalizedRoot, clonedMaterials } = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    const createdMats: THREE.Material[] = [];
+
+    cloned.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = false;
+        mesh.receiveShadow = true;
+        mesh.userData.ignoreCameraOcclusion = true;
+
+        if (mesh.geometry.attributes.color) {
+          mesh.geometry.deleteAttribute('color');
+        }
+
+        const mats = Array.isArray(mesh.material)
+          ? mesh.material
+          : [mesh.material];
+        const newMats = mats.map((m) => {
+          const mat = m.clone();
+          createdMats.push(mat);
+
+          if (mat instanceof THREE.MeshStandardMaterial) {
+            mat.customProgramCacheKey = () => 'abdou-shirt-logo-v2';
+            mat.onBeforeCompile = (shader) => {
+              shader.uniforms.uShirtLogoMap = logoUniforms.uShirtLogoMap;
+              shader.uniforms.uHasLogo = logoUniforms.uHasLogo;
+
+              shader.vertexShader = shader.vertexShader
+                .replace(
+                  '#include <common>',
+                  `#include <common>
+varying vec3 vAbdouLocalPos;
+varying vec3 vAbdouLocalNormal;`,
+                )
+                .replace(
+                  '#include <begin_vertex>',
+                  `#include <begin_vertex>
+vAbdouLocalPos = position;
+vAbdouLocalNormal = normalize(normal);`,
+                );
+
+              shader.fragmentShader = shader.fragmentShader
+                .replace(
+                  '#include <common>',
+                  `#include <common>
+uniform sampler2D uShirtLogoMap;
+uniform float uHasLogo;
+varying vec3 vAbdouLocalPos;
+varying vec3 vAbdouLocalNormal;`,
+                )
+                .replace(
+                  '#include <map_fragment>',
+                  `#include <map_fragment>
+// 1. Clean any blue/cool stains on the white t-shirt region while keeping warm skin & pants untouched
+bool inTorsoY = (vAbdouLocalPos.y >= 0.01 && vAbdouLocalPos.y <= 0.56);
+bool inTorsoX = (abs(vAbdouLocalPos.x) <= 0.17);
+bool inSleeve = (vAbdouLocalPos.y >= 0.25 && vAbdouLocalPos.y <= 0.55 && abs(vAbdouLocalPos.x) <= 0.255);
+bool inShirtZone = inTorsoY && (inTorsoX || inSleeve);
+
+if (inShirtZone) {
+  float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  bool isWarmSkin = (diffuseColor.r > diffuseColor.b * 1.24 && diffuseColor.r > 0.15);
+  bool isBlueStain = (diffuseColor.b > diffuseColor.r * 1.03 && diffuseColor.b > 0.04);
+
+  if (!isWarmSkin && isBlueStain) {
+    float cleanWhite = clamp(luma * 1.35 + 0.28, 0.68, 0.88);
+    diffuseColor.rgb = vec3(cleanWhite);
+  } else if (!isWarmSkin && luma > 0.20) {
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(clamp(luma * 1.04 + 0.04, 0.22, 0.90)), 0.45);
+  }
+
+  // 2. Wrap Mosta Run Club logo directly onto the actual 3D t-shirt fabric surface
+  if (uHasLogo > 0.5 && inTorsoX) {
+    // Front top-left chest badge (+Z face, small)
+    if (vAbdouLocalNormal.z > 0.35 && vAbdouLocalPos.z > 0.02) {
+      vec2 frontUv = vec2(
+        (vAbdouLocalPos.x - (-0.068)) / 0.105 + 0.5,
+        (vAbdouLocalPos.y - 0.455) / 0.105 + 0.5
+      );
+      if (frontUv.x >= 0.0 && frontUv.x <= 1.0 && frontUv.y >= 0.0 && frontUv.y <= 1.0) {
+        vec4 sTex = texture2D(uShirtLogoMap, frontUv);
+        float chroma = max(sTex.r, max(sTex.g, sTex.b)) - min(sTex.r, min(sTex.g, sTex.b));
+        float inkMask = smoothstep(0.06, 0.22, chroma);
+        vec3 inkLinear = pow(max(sTex.rgb, vec3(0.0)), vec3(2.2));
+        vec3 fabricShade = mix(vec3(1.0), diffuseColor.rgb, 0.38);
+        diffuseColor.rgb = mix(diffuseColor.rgb, inkLinear * fabricShade, inkMask);
+      }
+    }
+
+    // Back center big emblem (-Z face, large)
+    if (vAbdouLocalNormal.z < -0.35 && vAbdouLocalPos.z < -0.02) {
+      vec2 backUv = vec2(
+        -(vAbdouLocalPos.x - 0.0) / 0.275 + 0.5,
+        (vAbdouLocalPos.y - 0.375) / 0.275 + 0.5
+      );
+      if (backUv.x >= 0.0 && backUv.x <= 1.0 && backUv.y >= 0.0 && backUv.y <= 1.0) {
+        vec4 sTex = texture2D(uShirtLogoMap, backUv);
+        float chroma = max(sTex.r, max(sTex.g, sTex.b)) - min(sTex.r, min(sTex.g, sTex.b));
+        float inkMask = smoothstep(0.06, 0.22, chroma);
+        vec3 inkLinear = pow(max(sTex.rgb, vec3(0.0)), vec3(2.2));
+        vec3 fabricShade = mix(vec3(1.0), diffuseColor.rgb, 0.38);
+        diffuseColor.rgb = mix(diffuseColor.rgb, inkLinear * fabricShade, inkMask);
+      }
+    }
+  }
+}`,
+                );
+            };
+            mat.needsUpdate = true;
+          }
+          return mat;
+        });
+        mesh.material = Array.isArray(mesh.material) ? newMats : newMats[0];
+      }
+    });
+
+    cloned.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(cloned);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+
+    const targetHeight = 1.72;
+    const scale = size.y > 0.01 ? targetHeight / size.y : 1;
+
+    const wrapper = new THREE.Group();
+    cloned.scale.setScalar(scale);
+    cloned.updateMatrixWorld(true);
+
+    const scaledBox = new THREE.Box3().setFromObject(cloned);
+    const center = new THREE.Vector3();
+    scaledBox.getCenter(center);
+
+    cloned.position.set(-center.x, -scaledBox.min.y + 0.045, -center.z);
+    wrapper.add(cloned);
+    return { normalizedRoot: wrapper, clonedMaterials: createdMats };
+  }, [gltf.scene, logoUniforms]);
+
+  useEffect(() => {
+    return () => {
+      for (const m of clonedMaterials) {
+        m.dispose();
+      }
+    };
+  }, [clonedMaterials]);
+
+  return <primitive object={normalizedRoot} />;
+}
+
+function AbdouGardenShowcase({
+  position,
+  rotation,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+}) {
+  return (
+    <RigidBody
+      type="fixed"
+      colliders={false}
+      position={position}
+      rotation={rotation}
+    >
+      <mesh position={[0, 0.016, 0]} receiveShadow castShadow>
+        <boxGeometry args={[1.5, 0.032, 1.18]} />
+        <meshStandardMaterial color="#0E5D40" roughness={0.28} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.036, 0]} receiveShadow>
+        <boxGeometry args={[1.42, 0.014, 1.08]} />
+        <meshStandardMaterial color="#1B1E24" roughness={0.35} metalness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.033, 0]}>
+        <boxGeometry args={[1.46, 0.008, 1.12]} />
+        <meshStandardMaterial color="#D4A64A" roughness={0.24} metalness={0.9} />
+      </mesh>
+
+      <MotoErrorBoundary>
+        <Suspense fallback={null}>
+          <AbdouModel />
+        </Suspense>
+      </MotoErrorBoundary>
+
+      <pointLight
+        position={[0, 2.2, 0]}
+        intensity={3.0}
+        distance={5}
+        decay={1.6}
+        color="#FFF3D6"
+      />
+
+      <CuboidCollider args={[0.65, 0.95, 0.56]} position={[0, 0.95, 0]} />
+    </RigidBody>
+  );
+}
+
+useGLTF.preload('/models/abdou.glb');
 
 export function AlgerianGarden() {
   const { gl } = useThree();
@@ -1005,7 +1249,11 @@ export function AlgerianGarden() {
         ))}
 
         {/* ==================== 5. SCALLOPED MARBLE & ZELLIJ FOUNTAIN (NORTH ALCOVE PROMENADE) ==================== */}
-        <group position={[fountainX, 0, fountainZ]} scale={0.68}>
+        <group
+          position={[fountainX, 0, fountainZ]}
+          scale={0.68}
+          userData={{ ignoreCameraOcclusion: true }}
+        >
           {/* Octagonal zellij basin wall */}
           <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[1.18, 1.24, 0.28, 8]} />
@@ -1156,6 +1404,12 @@ export function AlgerianGarden() {
       <GardenMotorcycleShowcase
         position={[3.85, 0, -25.6]}
         rotation={[0, -Math.PI * 0.65, 0]}
+      />
+
+      {/* Abdou standing model showcase parked in the West courtyard terrace bay */}
+      <AbdouGardenShowcase
+        position={[-3.85, 0, -25.6]}
+        rotation={[0, Math.PI * 0.65, 0]}
       />
 
       {/* Open Sunlit Mediterranean Sky Canopy strictly above courtyard (Y >= 4.55) */}

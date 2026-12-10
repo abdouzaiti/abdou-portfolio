@@ -233,14 +233,19 @@ export function CharacterController() {
       facingYawRef.current += angleDiff * (1 - Math.exp(-12 * dt));
     } else {
       isRunningRef.current = false;
-      body.setLinvel(
-        {
-          x: THREE.MathUtils.damp(currentVel.x, 0, 14, dt),
-          y: currentVel.y,
-          z: THREE.MathUtils.damp(currentVel.z, 0, 14, dt),
-        },
-        true,
-      );
+      const horizSq = currentVel.x * currentVel.x + currentVel.z * currentVel.z;
+      if (horizSq > 0.0004) {
+        body.setLinvel(
+          {
+            x: THREE.MathUtils.damp(currentVel.x, 0, 14, dt),
+            y: currentVel.y,
+            z: THREE.MathUtils.damp(currentVel.z, 0, 14, dt),
+          },
+          true,
+        );
+      } else if (horizSq > 0) {
+        body.setLinvel({ x: 0, y: currentVel.y, z: 0 }, true);
+      }
     }
 
     const updatedVel = body.linvel();
@@ -262,8 +267,10 @@ export function CharacterController() {
       position={[sx, sy + 0.9, sz]}
       enabledRotations={[false, false, false]}
       linearDamping={0.5}
+      canSleep={false}
+      ccd
     >
-      <CapsuleCollider args={[0.52, 0.34]} />
+      <CapsuleCollider args={[0.52, 0.34]} friction={0} restitution={0} />
 
       <group ref={visualGroupRef} position={[0, -0.86, 0]}>
         <GirlfriendCharacter

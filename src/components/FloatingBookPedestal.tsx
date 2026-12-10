@@ -16,6 +16,7 @@ import {
 function createBookPageTextures(maxAniso: number): {
   leftTex: THREE.CanvasTexture;
   rightTex: THREE.CanvasTexture;
+  dispose: () => void;
 } {
   // ---- LEFT PAGE (512x768) ----
   const leftCanvas = document.createElement('canvas');
@@ -142,11 +143,12 @@ function createBookPageTextures(maxAniso: number): {
   rightTex.magFilter = THREE.LinearFilter;
   rightTex.generateMipmaps = true;
 
-  // Asynchronously paint real artwork portrait onto the open right page
   const portraitImg = new Image();
+  let disposed = false;
   portraitImg.crossOrigin = 'anonymous';
   portraitImg.src = '/comic-face.png';
   portraitImg.onload = () => {
+    if (disposed) return;
     rCtx.save();
     rCtx.beginPath();
     rCtx.rect(76, 142, 360, 336);
@@ -164,7 +166,15 @@ function createBookPageTextures(maxAniso: number): {
     rightTex.needsUpdate = true;
   };
 
-  return { leftTex, rightTex };
+  return {
+    leftTex,
+    rightTex,
+    dispose: () => {
+      disposed = true;
+      leftTex.dispose();
+      rightTex.dispose();
+    },
+  };
 }
 
 export function FloatingBookPedestal() {
@@ -173,11 +183,13 @@ export function FloatingBookPedestal() {
   const bookGroupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const openComicBook = useGameStore((s) => s.openComicBook);
+  const experienceState = useGameStore((s) => s.experienceState);
 
-  const { leftTex, rightTex } = useMemo(
+  const pageTextures = useMemo(
     () => createBookPageTextures(maxAniso),
     [maxAniso],
   );
+  const { leftTex, rightTex } = pageTextures;
   const zellijTable = useMemo(
     () => createAlgerianZellijTextures(1, 1, maxAniso),
     [maxAniso],
@@ -189,16 +201,15 @@ export function FloatingBookPedestal() {
 
   useEffect(() => {
     return () => {
-      leftTex.dispose();
-      rightTex.dispose();
+      pageTextures.dispose();
       disposePBRTextureSet(zellijTable);
       disposePBRTextureSet(cedarTable);
     };
-  }, [leftTex, rightTex, zellijTable, cedarTable]);
+  }, [pageTextures, zellijTable, cedarTable]);
 
   // Handle cursor feedback
   useEffect(() => {
-    if (hovered) {
+    if (hovered && experienceState !== 'viewing-photo' && experienceState !== 'paused') {
       document.body.style.cursor = 'pointer';
     } else {
       document.body.style.cursor = 'default';
@@ -206,7 +217,7 @@ export function FloatingBookPedestal() {
     return () => {
       document.body.style.cursor = 'default';
     };
-  }, [hovered]);
+  }, [hovered, experienceState]);
 
   // Smooth floating levitation animation
   useFrame((state) => {

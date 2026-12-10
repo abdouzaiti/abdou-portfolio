@@ -189,8 +189,10 @@ function ImageCanvas({
     };
   }, [src, canvasW, canvasH, maxAniso]);
 
+  const experienceState = useGameStore((s) => s.experienceState);
+
   useEffect(() => {
-    if (hovered) {
+    if (hovered && experienceState !== 'viewing-photo' && experienceState !== 'paused') {
       document.body.style.cursor = 'pointer';
     } else {
       document.body.style.cursor = 'default';
@@ -198,7 +200,7 @@ function ImageCanvas({
     return () => {
       document.body.style.cursor = 'default';
     };
-  }, [hovered]);
+  }, [hovered, experienceState]);
 
   if (!texture) {
     return (

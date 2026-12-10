@@ -80,7 +80,10 @@ export default function App() {
             <div className="fixed top-4 right-4 z-20 flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleToggleSound}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleToggleSound();
+                }}
                 aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                 className="inline-flex items-center justify-center w-10 h-10 bg-[#14161B]/90 border border-[#2A2E37] text-[#EFE7DA] cursor-pointer"
               >
@@ -92,7 +95,10 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={togglePause}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  togglePause();
+                }}
                 aria-label="Pause menu"
                 className="inline-flex items-center justify-center w-10 h-10 bg-[#14161B]/90 border border-[#2A2E37] text-[#EFE7DA] cursor-pointer"
               >
@@ -104,7 +110,10 @@ export default function App() {
             <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
               <button
                 type="button"
-                onClick={() => setHudExpanded((v) => !v)}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setHudExpanded((v) => !v);
+                }}
                 className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] text-[#B8BEC8] bg-[#14161B]/92 border border-b-0 border-[#2A2E37] hover:text-[#EFE7DA] transition-colors cursor-pointer"
               >
                 {hudExpanded ? (
@@ -130,7 +139,10 @@ export default function App() {
                   </span>
                   <button
                     type="button"
-                    onClick={toggleHandLeading}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      toggleHandLeading();
+                    }}
                     className="inline-flex items-center gap-1.5 text-[#F4F5F7] hover:text-[#EFE7DA] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Hand className="w-3.5 h-3.5 text-[#D6C7B2]" />
@@ -139,7 +151,10 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={handleToggleSound}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      handleToggleSound();
+                    }}
                     aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                     className="inline-flex items-center gap-1.5 text-[#F4F5F7] hover:text-[#EFE7DA] transition-colors cursor-pointer whitespace-nowrap"
                   >
@@ -152,7 +167,10 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    onClick={togglePause}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      togglePause();
+                    }}
                     aria-label="Pause menu"
                     className="inline-flex items-center gap-1.5 text-[#F4F5F7] hover:text-[#EFE7DA] transition-colors cursor-pointer whitespace-nowrap"
                   >

@@ -10,12 +10,26 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { PALETTE } from '../app/GameState';
+import { playerWorldPos } from '../camera/ThirdPersonCamera';
+import { useGameStore } from '../stores/gameStore';
 
 export interface GirlfriendCharacterProps {
   speedRef: React.MutableRefObject<number>;
   isRunningRef: React.MutableRefObject<boolean>;
   modelUrl?: string;
   targetHeight?: number;
+  recolorPinkToWhite?: boolean;
+}
+
+interface SharedGaitState {
+  phase: number;
+  walkBlend: number;
+  runBlend: number;
+}
+
+interface InternalGLBProps extends GirlfriendCharacterProps {
+  activeRef: React.MutableRefObject<boolean>;
+  sharedGaitRef: React.MutableRefObject<SharedGaitState>;
 }
 
 interface GaitUniforms {
@@ -188,9 +202,14 @@ function injectGaitVertexShader(
   material: THREE.Material,
   uniforms: GaitUniforms,
   includeNormals: boolean,
+  recolorPinkToWhite = false,
 ) {
   material.customProgramCacheKey = () =>
-    includeNormals ? 'gait-pbr-v1' : 'gait-depth-v1';
+    includeNormals
+      ? recolorPinkToWhite
+        ? 'gait-pbr-white-v1'
+        : 'gait-pbr-v1'
+      : 'gait-depth-v1';
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGaitPhase = uniforms.uGaitPhase;
@@ -200,9 +219,10 @@ function injectGaitVertexShader(
     shader.uniforms.uModelHeight = uniforms.uModelHeight;
     shader.uniforms.uMinY = uniforms.uMinY;
 
+    const useWhiteOutfit = includeNormals && recolorPinkToWhite;
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
-      `#include <common>\n${GAIT_GLSL_COMMON}`,
+      `#include <common>\n${useWhiteOutfit ? 'varying vec3 vCharLocalPos;\n' : ''}${GAIT_GLSL_COMMON}`,
     );
 
     if (includeNormals) {
@@ -220,9 +240,36 @@ function injectGaitVertexShader(
         '#include <begin_vertex>',
         `
         #include <begin_vertex>
+        ${useWhiteOutfit ? 'vCharLocalPos = position;' : ''}
         transformed = _gaitPos;
         `,
       );
+
+      if (useWhiteOutfit) {
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+uniform float uModelHeight;
+uniform float uMinY;
+varying vec3 vCharLocalPos;`,
+          )
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+float _charH = clamp((vCharLocalPos.y - uMinY) / max(uModelHeight, 0.01), 0.0, 1.0);
+float _belowNeck = 1.0 - smoothstep(0.865, 0.885, _charH);
+if (_belowNeck > 0.001) {
+  float _bOverG = diffuseColor.b / max(diffuseColor.g, 0.004);
+  float _rOverG = diffuseColor.r / max(diffuseColor.g, 0.004);
+  float _pinkMask = smoothstep(1.01, 1.14, _bOverG) * smoothstep(1.03, 1.15, _rOverG) * _belowNeck;
+  float _luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float _clothPeak = max(diffuseColor.r, diffuseColor.b);
+  float _whiteShade = clamp(mix(_luma, _clothPeak, 0.68) * 0.94 + 0.09, 0.18, 0.88);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(_whiteShade), _pinkMask);
+}`,
+          );
+      }
     } else {
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
@@ -243,6 +290,7 @@ function buildPivotedRig(
   sourceScene: THREE.Object3D,
   targetHeight: number,
   hasEmbeddedAnimations: boolean,
+  recolorPinkToWhite = false,
 ): PivotRig {
   const cloned = sourceScene.clone(true);
   const disposableMaterials: THREE.Material[] = [];
@@ -268,6 +316,7 @@ function buildPivotedRig(
       const mesh = obj as THREE.Mesh;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
       if (!mesh.geometry.attributes.normal) {
         mesh.geometry.computeVertexNormals();
       }
@@ -392,7 +441,7 @@ function buildPivotedRig(
           cm.roughness = 0.74;
           cm.metalness = 0.04;
         }
-        injectGaitVertexShader(cm, gaitUniforms!, true);
+        injectGaitVertexShader(cm, gaitUniforms!, true, recolorPinkToWhite);
         disposableMaterials.push(cm);
         return cm;
       });
@@ -440,18 +489,24 @@ function GirlfriendGLBModel({
   isRunningRef,
   modelUrl = '/models/her.glb',
   targetHeight = 1.66,
-}: GirlfriendCharacterProps) {
+  recolorPinkToWhite = false,
+  activeRef,
+  sharedGaitRef,
+}: InternalGLBProps) {
   const gltf = useGLTF(modelUrl);
   const animRootRef = useRef<THREE.Group>(null);
-  const gaitPhaseRef = useRef(0);
-  const walkBlendRef = useRef(0);
-  const runBlendRef = useRef(0);
 
   const hasEmbeddedAnimations = gltf.animations.length > 0;
 
   const rig = useMemo(
-    () => buildPivotedRig(gltf.scene, targetHeight, hasEmbeddedAnimations),
-    [gltf.scene, targetHeight, hasEmbeddedAnimations],
+    () =>
+      buildPivotedRig(
+        gltf.scene,
+        targetHeight,
+        hasEmbeddedAnimations,
+        recolorPinkToWhite,
+      ),
+    [gltf.scene, targetHeight, hasEmbeddedAnimations, recolorPinkToWhite],
   );
 
   // Setup AnimationMixer if the GLB ships embedded clips
@@ -485,6 +540,8 @@ function GirlfriendGLBModel({
   }, [rig, mixerSetup]);
 
   useFrame((state, delta) => {
+    if (!activeRef.current) return;
+
     const dt = Math.min(delta, 0.05);
     const speed = speedRef.current;
     const isMoving = speed > 0.12;
@@ -493,29 +550,20 @@ function GirlfriendGLBModel({
     const targetWalk = isMoving ? THREE.MathUtils.clamp(speed / 2.2, 0.25, 1) : 0;
     const targetRun = isRunning ? 1 : 0;
 
-    walkBlendRef.current = THREE.MathUtils.damp(
-      walkBlendRef.current,
-      targetWalk,
-      12,
-      dt,
-    );
-    runBlendRef.current = THREE.MathUtils.damp(
-      runBlendRef.current,
-      targetRun,
-      10,
-      dt,
-    );
+    const gait = sharedGaitRef.current;
+    gait.walkBlend = THREE.MathUtils.damp(gait.walkBlend, targetWalk, 12, dt);
+    gait.runBlend = THREE.MathUtils.damp(gait.runBlend, targetRun, 10, dt);
 
-    const walkBlend = walkBlendRef.current;
-    const runBlend = runBlendRef.current;
+    const walkBlend = gait.walkBlend;
+    const runBlend = gait.runBlend;
 
     // Advance stride phase proportionally to locomotion speed
     if (walkBlend > 0.01) {
       const freq = THREE.MathUtils.lerp(6.8, 10.6, runBlend);
-      gaitPhaseRef.current += dt * freq * (0.45 + 0.55 * walkBlend);
+      gait.phase += dt * freq * (0.45 + 0.55 * walkBlend);
     }
 
-    const phase = gaitPhaseRef.current;
+    const phase = gait.phase;
 
     // 1. Update embedded GLTF AnimationMixer if available
     if (mixerSetup) {
@@ -656,8 +704,6 @@ function GirlfriendFallbackSilhouette() {
   );
 }
 
-import { playerWorldPos } from '../camera/ThirdPersonCamera';
-
 class ModelErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
   { hasError: boolean }
@@ -675,14 +721,26 @@ class ModelErrorBoundary extends Component<
 export function GirlfriendCharacter(props: GirlfriendCharacterProps) {
   const museumModelRef = useRef<THREE.Group>(null);
   const gardenModelRef = useRef<THREE.Group>(null);
+  const museumActiveRef = useRef(true);
+  const gardenActiveRef = useRef(false);
+  const sharedGaitRef = useRef<SharedGaitState>({
+    phase: 0,
+    walkBlend: 0,
+    runBlend: 0,
+  });
 
   useFrame(() => {
+    const isLoading = useGameStore.getState().experienceState === 'loading';
     const isGarden = playerWorldPos.z < -20.175;
+    museumActiveRef.current = !isGarden;
+    gardenActiveRef.current = isGarden;
+
+    // Keep both visible during initial LoadingScreen so ShaderWarmup compiles both GPU programs upfront
     if (museumModelRef.current) {
-      museumModelRef.current.visible = !isGarden;
+      museumModelRef.current.visible = isLoading || !isGarden;
     }
     if (gardenModelRef.current) {
-      gardenModelRef.current.visible = isGarden;
+      gardenModelRef.current.visible = isLoading || isGarden;
     }
   });
 
@@ -691,14 +749,25 @@ export function GirlfriendCharacter(props: GirlfriendCharacterProps) {
       <group ref={museumModelRef}>
         <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
           <Suspense fallback={<GirlfriendFallbackSilhouette />}>
-            <GirlfriendGLBModel {...props} modelUrl="/models/her.glb" />
+            <GirlfriendGLBModel
+              {...props}
+              modelUrl="/models/her.glb"
+              activeRef={museumActiveRef}
+              sharedGaitRef={sharedGaitRef}
+            />
           </Suspense>
         </ModelErrorBoundary>
       </group>
-      <group ref={gardenModelRef} visible={false}>
+      <group ref={gardenModelRef}>
         <ModelErrorBoundary fallback={<GirlfriendFallbackSilhouette />}>
           <Suspense fallback={<GirlfriendFallbackSilhouette />}>
-            <GirlfriendGLBModel {...props} modelUrl="/models/hergarden.glb" />
+            <GirlfriendGLBModel
+              {...props}
+              modelUrl="/models/hergarden.glb"
+              recolorPinkToWhite
+              activeRef={gardenActiveRef}
+              sharedGaitRef={sharedGaitRef}
+            />
           </Suspense>
         </ModelErrorBoundary>
       </group>
